@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Site settings are publicly readable" ON public.site_settings;
+CREATE POLICY "Public company and contact settings are readable" ON public.site_settings FOR SELECT TO anon, authenticated USING (category IN ('company','contact'));
