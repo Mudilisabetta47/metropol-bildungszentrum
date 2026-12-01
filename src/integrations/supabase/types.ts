@@ -26,6 +26,7 @@ export type Database = {
           table_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -68,6 +69,7 @@ export type Database = {
           updated_at: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           certificate_number: string
           course_date_id?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           course_interest?: string | null
           created_at?: string
@@ -203,6 +206,7 @@ export type Database = {
           start_time: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -257,6 +261,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_date_id: string
           created_at?: string
@@ -296,6 +301,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           benefits?: string[] | null
           category: Database["public"]["Enums"]["course_category"]
@@ -343,6 +349,7 @@ export type Database = {
           performed_by: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           change_reason?: string | null
@@ -401,6 +408,7 @@ export type Database = {
           vat_amount: number
           vat_rate: number
         }
+        ComputedFields: never
         Insert: {
           course_date_id?: string | null
           course_id?: string | null
@@ -508,8 +516,9 @@ export type Database = {
           vat_rate: number
           version: number
         }
+        ComputedFields: never
         Insert: {
-          archived_until?: string | null
+          archived_until?: never
           cancellation_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -552,7 +561,7 @@ export type Database = {
           version?: number
         }
         Update: {
-          archived_until?: string | null
+          archived_until?: never
           cancellation_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -635,6 +644,7 @@ export type Database = {
           registration_id: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -678,6 +688,7 @@ export type Database = {
           updated_at: string
           zip_city: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -716,6 +727,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           ip_address?: string | null
@@ -742,6 +754,7 @@ export type Database = {
           participant_id: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -779,6 +792,7 @@ export type Database = {
           participant_id: string
           performed_by: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -816,6 +830,7 @@ export type Database = {
           participant_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -867,6 +882,7 @@ export type Database = {
           user_id: string | null
           zip_city: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -928,6 +944,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -995,6 +1012,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1034,6 +1052,7 @@ export type Database = {
           performed_by: string | null
           quote_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           change_reason?: string | null
@@ -1088,6 +1107,7 @@ export type Database = {
           vat_amount: number
           vat_rate: number
         }
+        ComputedFields: never
         Insert: {
           catalog_item_id?: string | null
           course_id?: string | null
@@ -1185,6 +1205,7 @@ export type Database = {
           vat_rate: number
           version: number
         }
+        ComputedFields: never
         Insert: {
           converted_at?: string | null
           converted_to_invoice_id?: string | null
@@ -1300,6 +1321,7 @@ export type Database = {
           utm_source: string | null
           zip_city: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           confirmation_sent_at?: string | null
@@ -1370,6 +1392,7 @@ export type Database = {
           status_code: number | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           content_length?: number | null
@@ -1415,6 +1438,7 @@ export type Database = {
           started_at: string
           total_urls: number
         }
+        ComputedFields: never
         Insert: {
           duration_ms?: number | null
           error_count?: number
@@ -1443,31 +1467,32 @@ export type Database = {
       }
       seo_sitemap_snapshots: {
         Row: {
-          added_urls: Json
+          added_urls: NonNullable<Json>
           captured_at: string
           content_hash: string
           id: string
-          removed_urls: Json
+          removed_urls: NonNullable<Json>
           url_count: number
-          urls: Json
+          urls: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          added_urls?: Json
+          added_urls?: NonNullable<Json>
           captured_at?: string
           content_hash: string
           id?: string
-          removed_urls?: Json
+          removed_urls?: NonNullable<Json>
           url_count?: number
-          urls?: Json
+          urls?: NonNullable<Json>
         }
         Update: {
-          added_urls?: Json
+          added_urls?: NonNullable<Json>
           captured_at?: string
           content_hash?: string
           id?: string
-          removed_urls?: Json
+          removed_urls?: NonNullable<Json>
           url_count?: number
-          urls?: Json
+          urls?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1481,6 +1506,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1514,6 +1540,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -1559,6 +1586,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -1592,6 +1620,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1621,6 +1650,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1681,6 +1711,7 @@ export type Database = {
           vat_rate: number | null
           version: number | null
         }
+        ComputedFields: never
         Insert: {
           archived_until?: string | null
           cancellation_reason?: string | null
@@ -1832,6 +1863,7 @@ export type Database = {
           vat_rate: number | null
           version: number | null
         }
+        ComputedFields: never
         Insert: {
           converted_at?: string | null
           converted_to_invoice_id?: string | null
@@ -1936,6 +1968,7 @@ export type Database = {
           "USt-Satz": number | null
           Zahldatum: string | null
         }
+        ComputedFields: never
         Insert: {
           Belegdatum?: string | null
           Belegnummer?: string | null
@@ -1966,9 +1999,18 @@ export type Database = {
       }
     }
     Functions: {
-      generate_certificate_number: { Args: never; Returns: string }
-      generate_invoice_number: { Args: never; Returns: string }
-      generate_quote_number: { Args: never; Returns: string }
+      generate_certificate_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_invoice_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_quote_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
