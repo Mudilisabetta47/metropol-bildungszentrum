@@ -54,12 +54,14 @@ export function useCoursesByLocation(locationId: string | undefined) {
   return useQuery({
     queryKey: ["courses-by-location", locationId],
     queryFn: async () => {
-      // Get distinct course IDs that have active course_dates at this location
+      // Only current or future dates establish a public course/location relationship.
+      const today = new Date().toISOString().split("T")[0];
       const { data: courseDates, error: datesError } = await supabase
         .from("course_dates")
         .select("course_id")
         .eq("location_id", locationId!)
-        .eq("is_active", true);
+        .eq("is_active", true)
+        .gte("start_date", today);
 
       if (datesError) throw datesError;
 

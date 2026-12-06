@@ -1,9 +1,8 @@
 import { useParams, Link } from "react-router-dom";
-import { useEffect } from "react";
 import { 
   MapPin, Phone, Mail, Clock, ArrowRight, CheckCircle, 
   Truck, Bus, GraduationCap, BookOpen, Award,
-  Navigation, Building, Users, Loader2
+  Users, Loader2
 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -15,7 +14,9 @@ import tqcertLogo from "@/assets/tqcert-logo.webp";
 import agenturLogo from "@/assets/agentur-fuer-arbeit-logo.png";
 import trucksImage from "@/assets/trucks-metropol.jpg";
 import busImage from "@/assets/bus-metropol.jpg";
-import fleetTeam from "@/assets/fleet-team.webp";
+import { Seo } from "@/components/seo/Seo";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { PRIVATE_ROBOTS, SITE_URL } from "@/config/seo";
 
 // Map location slug to hero image
 const locationHeroImages: Record<string, string> = {
@@ -38,66 +39,6 @@ export default function LocationPage() {
   const { data: location, isLoading, error } = useLocationData(locationSlug || "");
   const { data: locationCourses = [] } = useCoursesByLocation(location?.id);
 
-  // Update document title and meta tags for SEO
-  useEffect(() => {
-    if (location) {
-      const metaTitle = `Fahrschule ${location.name} (m/w/d) – LKW- & Busführerschein | Metropol Bildungszentrum`;
-      const metaDescription = `LKW-Führerschein C/CE, Busführerschein D/DE und BKF-Weiterbildung für Berufskraftfahrer (m/w/d) in ${location.name}. AZAV-zertifiziert, 100% Förderung durch Bildungsgutschein möglich. Jetzt Beratung anfragen!`;
-      
-      document.title = metaTitle;
-      
-      // Update or create meta description
-      let metaDescriptionEl = document.querySelector('meta[name="description"]');
-      if (!metaDescriptionEl) {
-        metaDescriptionEl = document.createElement('meta');
-        metaDescriptionEl.setAttribute('name', 'description');
-        document.head.appendChild(metaDescriptionEl);
-      }
-      metaDescriptionEl.setAttribute('content', metaDescription);
-
-      // Add structured data for local business
-      const existingScript = document.querySelector('script[type="application/ld+json"][data-location]');
-      if (existingScript) {
-        existingScript.remove();
-      }
-      
-      const structuredData = {
-        "@context": "https://schema.org",
-        "@type": "DrivingSchool",
-        "name": `Fahrschule Metropol Bildungszentrum ${location.name}`,
-        "description": `Professionelle Berufskraftfahrer-Ausbildung in ${location.name}`,
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": location.address,
-          "addressLocality": location.name,
-          "postalCode": location.zip_city.split(" ")[0],
-          "addressCountry": "DE"
-        },
-        "telephone": location.phone,
-        "email": location.email,
-        "openingHours": location.opening_hours || "Mo-Fr 08:00-16:30",
-        "priceRange": "€€",
-        "areaServed": location.name,
-        "hasCredential": [
-          { "@type": "EducationalOccupationalCredential", "credentialCategory": "AZAV Zertifizierung" }
-        ]
-      };
-
-      const script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.setAttribute('data-location', 'true');
-      script.textContent = JSON.stringify(structuredData);
-      document.head.appendChild(script);
-
-      return () => {
-        const scriptToRemove = document.querySelector('script[type="application/ld+json"][data-location]');
-        if (scriptToRemove) {
-          scriptToRemove.remove();
-        }
-      };
-    }
-  }, [location]);
-
   // Loading state
   if (isLoading) {
     return (
@@ -116,6 +57,7 @@ export default function LocationPage() {
   if (error || !location) {
     return (
       <div className="min-h-screen">
+        <Seo title="Standort nicht gefunden | METROPOL" description="Der angeforderte Standort ist nicht verfügbar." robots={PRIVATE_ROBOTS} />
         <Header />
         <div className="flex items-center justify-center py-32">
           <div className="text-center">
@@ -135,19 +77,52 @@ export default function LocationPage() {
 
   const heroImage = locationHeroImages[location.slug] || trucksImage;
   const activeCourses = locationCourses;
+  const locationPath = `/standort/${location.slug}`;
+  const locationTitle = `Berufskraftfahrer-Ausbildung in ${location.name} | METROPOL`;
+  const locationDescription = `Kurse für Berufskraftfahrer, LKW, Bus und BKF in ${location.name}. Aktuelle Kursangebote, Adresse, Öffnungszeiten und persönliche Beratung bei METROPOL.`;
+  const locationSchema = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "EducationalOrganization"],
+    "@id": `${SITE_URL}${locationPath}#location`,
+    name: `METROPOL Bildungszentrum ${location.name}`,
+    description: `Berufliche Aus- und Weiterbildung in ${location.name}`,
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: location.address,
+      addressLocality: location.name,
+      postalCode: location.zip_city.split(" ")[0],
+      addressCountry: "DE",
+    },
+    telephone: location.phone || undefined,
+    email: location.email || undefined,
+    openingHours: location.opening_hours || undefined,
+    url: `${SITE_URL}${locationPath}`,
+  };
 
   // Location-specific features (these could be added to DB later)
   const features = [
-    "AZAV-zertifiziertes Bildungszentrum",
-    "Moderne Schulungsräume",
-    "Erfahrene Fahrlehrer",
-    "100% Förderung möglich",
+    "AZAV-zertifizierter Bildungsträger",
+    "Schulungsräume",
+    "Praxisorientierte Ausbildung",
+    "Beratung zu Fördermöglichkeiten",
     "Flexible Kurszeiten",
     "Gute Verkehrsanbindung"
   ];
 
   return (
     <div className="min-h-screen">
+      <Seo
+        title={locationTitle}
+        description={locationDescription}
+        path={locationPath}
+        breadcrumbs={[
+          { name: "Startseite", path: "/" },
+          { name: "Standorte", path: "/kontakt" },
+          { name: location.name, path: locationPath },
+        ]}
+        schemas={[locationSchema]}
+      />
       <Header />
       
       {/* Hero Section */}
@@ -157,17 +132,22 @@ export default function LocationPage() {
             src={heroImage}
             alt={`Fahrschule ${location.name}`}
             className="w-full h-full object-cover"
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
             <div className="section-container">
-              <nav className="flex items-center gap-2 text-white/70 text-sm mb-4">
-                <Link to="/" className="hover:text-white transition-colors">Startseite</Link>
-                <span>/</span>
-                <Link to="/kontakt" className="hover:text-white transition-colors">Standorte</Link>
-                <span>/</span>
-                <span className="text-white">{location.name}</span>
-              </nav>
+              <div className="mb-4">
+                <Breadcrumbs inverse items={[
+                  { name: "Startseite", path: "/" },
+                  { name: "Standorte", path: "/kontakt" },
+                  { name: location.name, path: locationPath },
+                ]} />
+              </div>
               <p className="text-primary font-semibold mb-2">Standort {location.name}</p>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
                 Fahrschule Metropol Bildungszentrum {location.name}
@@ -195,11 +175,11 @@ export default function LocationPage() {
           <div className="flex flex-wrap justify-center gap-6 text-sm">
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4" />
-              <span>AZAV zertifiziert</span>
+              <span>AZAV-zertifizierter Träger</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="h-4 w-4" />
-              <span>100% Förderung möglich</span>
+              <span>Förderberatung</span>
             </div>
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4" />
@@ -224,9 +204,9 @@ export default function LocationPage() {
                 Willkommen in {location.name}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                Unser Standort in {location.name} bietet Ihnen professionelle Berufskraftfahrer-Ausbildung 
-                in modernsten Schulungsräumen. Mit erfahrenen Fahrlehrern und einer umfangreichen Fahrzeugflotte 
-                bereiten wir Sie optimal auf Ihre Karriere vor.
+                Unser Standort in {location.name} bietet Ihnen berufliche Aus- und Weiterbildung
+                im Transportwesen. Auf dieser Seite finden Sie die aktuell mit künftigen Terminen
+                verknüpften Kurse sowie Adresse, Öffnungszeiten und Kontaktmöglichkeiten.
               </p>
               
               {/* Features */}
@@ -242,9 +222,9 @@ export default function LocationPage() {
 
             {/* Contact Card */}
             <div className="bg-card rounded-2xl border border-border p-6 shadow-lg h-fit">
-              <h3 className="font-display font-bold text-lg text-foreground mb-6">
+              <h2 className="font-display font-bold text-lg text-foreground mb-6">
                 Kontakt & Öffnungszeiten
-              </h3>
+              </h2>
               
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
@@ -371,6 +351,7 @@ export default function LocationPage() {
                 width="100%"
                 height="450"
                 style={{ border: 0 }}
+                title={`Karte METROPOL ${location.name}`}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -392,16 +373,20 @@ export default function LocationPage() {
               </div>
             </div>
             <div className="flex items-center gap-3 px-6 py-4 bg-card rounded-xl border border-border">
-              <img src={agenturLogo} alt="Agentur für Arbeit" className="h-10 w-10 object-contain" />
+              <img src={agenturLogo} alt="Agentur für Arbeit" className="h-10 w-10 object-contain" width={40} height={40} loading="lazy" decoding="async" />
               <div>
-                <p className="font-semibold text-foreground">100% Förderung</p>
-                <p className="text-sm text-muted-foreground">Durch Bildungsgutschein</p>
+                <p className="font-semibold text-foreground">Bildungsgutschein</p>
+                <p className="text-sm text-muted-foreground">Individuelle Förderberatung</p>
               </div>
             </div>
             <img 
               src={tqcertLogo} 
               alt="TQCert Zertifizierung" 
               className="h-16 object-contain"
+              width={160}
+              height={64}
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>

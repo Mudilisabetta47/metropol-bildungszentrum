@@ -1,7 +1,9 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export default function DatenschutzPage() {
+  const { data: settings } = useSiteSettings();
   return (
     <div className="min-h-screen">
       <Header />
@@ -64,12 +66,12 @@ export default function DatenschutzPage() {
                   Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:
                 </p>
                 <p className="text-muted-foreground mt-4">
-                  METROPOL Bildungszentrum GmbH<br />
-                  Inhaber Vedat Özel<br />
-                  Vahrenwalder Str. 213<br />
-                  30165 Hannover<br /><br />
-                  Telefon: +49 (0) 511 642 50 68<br />
-                  E-Mail: info@metropol-bz.de
+                  {settings?.company_name}<br />
+                  Geschäftsführer {settings?.company_ceo}<br />
+                  {settings?.company_address}<br />
+                  {settings?.company_zip_city}<br /><br />
+                  Telefon: {settings?.central_phone}<br />
+                  E-Mail: {settings?.central_email}
                 </p>
                 <p className="text-muted-foreground mt-4">
                   Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder 

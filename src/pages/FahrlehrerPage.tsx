@@ -1,8 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, Phone, CheckCircle, MapPin, Euro, Award,
-  Users, GraduationCap, BookOpen, Car, Calendar, Shield, Star,
+  Users, GraduationCap, BookOpen, Car, Calendar, Shield,
   HelpCircle
 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -16,99 +15,49 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { generateBreadcrumbData, SITE_URL } from "@/components/seo/StructuredData";
+import { Seo } from "@/components/seo/Seo";
+import { SITE_URL } from "@/config/seo";
 import fahrlehrerHero from "@/assets/fahrlehrer-hero.webp";
 import fahrlehrerSlide from "@/assets/fahrlehrer-slide.png";
 import tqcertLogo from "@/assets/tqcert-logo.webp";
 import agenturLogo from "@/assets/agentur-fuer-arbeit-logo.png";
 
-// ─── SEO Meta Component ────────────────────────────────────
 function FahrlehrerMeta() {
-  useEffect(() => {
-    document.title = "Fahrlehrer-Ausbildung | Fahrlehrerschein machen | METROPOL Bildungszentrum";
-    const metaTags: Record<string, string> = {
-      description: "Fahrlehrer werden in Hannover, Garbsen & Bremen ✓ Staatlich anerkannte Ausbildung ✓ Aufstiegs-BAföG möglich ✓ Moderne Schulungsfahrzeuge ✓ Jetzt informieren!",
-      keywords: "Fahrlehrer Ausbildung, Fahrlehrerschein, Fahrlehrer werden, Fahrlehrerausbildung Hannover, Fahrlehrerausbildung Bremen, Fahrlehrerausbildung Niedersachsen, Fahrlehrer Klasse BE, Fahrlehrer Klasse CE, Aufstiegs-BAföG Fahrlehrer",
-      "og:title": "Fahrlehrer-Ausbildung | METROPOL Bildungszentrum",
-      "og:description": "Werden Sie Fahrlehrer! Staatlich anerkannte Ausbildung in Hannover, Garbsen & Bremen. 100% Förderung möglich.",
-      "og:type": "website",
-      "og:url": `${SITE_URL}/fahrlehrer-ausbildung`,
-      "og:image": `${SITE_URL}/favicon.webp`,
-    };
-
-    const existingTags: HTMLMetaElement[] = [];
-    Object.entries(metaTags).forEach(([name, content]) => {
-      const attr = name.startsWith("og:") ? "property" : "name";
-      let tag = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.setAttribute(attr, name);
-        document.head.appendChild(tag);
-        existingTags.push(tag);
-      }
-      tag.content = content;
-    });
-
-    // Breadcrumb structured data
-    const breadcrumbScript = document.createElement("script");
-    breadcrumbScript.type = "application/ld+json";
-    breadcrumbScript.setAttribute("data-structured-data", "fahrlehrer-breadcrumb");
-    breadcrumbScript.textContent = JSON.stringify(
-      generateBreadcrumbData([
-        { name: "Startseite", url: SITE_URL },
-        { name: "Fahrlehrer-Ausbildung", url: `${SITE_URL}/fahrlehrer-ausbildung` },
-      ])
-    );
-    document.head.appendChild(breadcrumbScript);
-
-    // FAQ structured data
-    const faqScript = document.createElement("script");
-    faqScript.type = "application/ld+json";
-    faqScript.setAttribute("data-structured-data", "fahrlehrer-faq");
-    faqScript.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqItems.map(faq => ({
-        "@type": "Question",
-        name: faq.q,
-        acceptedAnswer: { "@type": "Answer", text: faq.a },
-      })),
-    });
-    document.head.appendChild(faqScript);
-
-    // Course structured data
-    const courseScript = document.createElement("script");
-    courseScript.type = "application/ld+json";
-    courseScript.setAttribute("data-structured-data", "fahrlehrer-course");
-    courseScript.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Course",
-      name: "Fahrlehrer-Ausbildung (Klasse BE / CE / DE)",
-      description: "Staatlich anerkannte Fahrlehrerausbildung mit theoretischer und praktischer Ausbildung. Werden Sie Fahrlehrer in Niedersachsen und Bremen.",
-      provider: {
-        "@type": "Organization",
-        name: "METROPOL Bildungszentrum GmbH",
-        url: SITE_URL,
-      },
-      educationalCredentialAwarded: "Fahrlehrerschein",
-      occupationalCategory: "Fahrlehrer",
-      courseMode: "onsite",
-      availableLanguage: ["German"],
-      url: `${SITE_URL}/fahrlehrer-ausbildung`,
-      offers: {
-        "@type": "Offer",
-        category: "Aufstiegs-BAföG förderfähig",
-        url: `${SITE_URL}/fahrlehrer-ausbildung`,
-      },
-    });
-    document.head.appendChild(courseScript);
-
-    return () => {
-      existingTags.forEach(t => t.parentNode?.removeChild(t));
-      [breadcrumbScript, faqScript, courseScript].forEach(s => s.parentNode?.removeChild(s));
-    };
-  }, []);
-  return null;
+  return (
+    <Seo
+      title="Fahrlehrer-Ausbildung BE, CE & DE in Niedersachsen | METROPOL"
+      description="Fahrlehrer werden in Hannover, Garbsen oder Bremen: Ausbildungsinhalte, Voraussetzungen, Ablauf und Fördermöglichkeiten für die Fahrlehrerklassen BE, CE und DE."
+      path="/fahrlehrer-ausbildung"
+      breadcrumbs={[
+        { name: "Startseite", path: "/" },
+        { name: "Fahrlehrer-Ausbildung", path: "/fahrlehrer-ausbildung" },
+      ]}
+      schemas={[
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Course",
+          "@id": `${SITE_URL}/fahrlehrer-ausbildung#course`,
+          name: "Fahrlehrer-Ausbildung (Klasse BE / CE / DE)",
+          description: "Theoretische und praktische Fahrlehrerausbildung in Niedersachsen und Bremen.",
+          provider: { "@id": `${SITE_URL}/#organization` },
+          educationalCredentialAwarded: "Fahrlehrerlaubnis",
+          occupationalCategory: "Fahrlehrer",
+          courseMode: "onsite",
+          availableLanguage: ["German"],
+          url: `${SITE_URL}/fahrlehrer-ausbildung`,
+        },
+      ]}
+    />
+  );
 }
 
 // ─── FAQ Data ───────────────────────────────────────────────
@@ -123,11 +72,11 @@ const faqItems = [
   },
   {
     q: "Kann die Fahrlehrer-Ausbildung gefördert werden?",
-    a: "Ja! Die Ausbildung ist über Aufstiegs-BAföG (ehemals Meister-BAföG) förderfähig. Auch Bildungsgutscheine der Agentur für Arbeit oder des Jobcenters können unter bestimmten Voraussetzungen genutzt werden."
+    a: "Je nach persönlicher Situation kommen Aufstiegs-BAföG oder andere Fördermöglichkeiten infrage. Voraussetzungen und Umfang werden von der jeweiligen Stelle geprüft. Wir unterstützen Sie mit den Kursunterlagen für die Beratung."
   },
   {
     q: "Was kostet die Fahrlehrer-Ausbildung?",
-    a: "Die Kosten variieren je nach Ausbildungsklasse. Kontaktieren Sie uns für ein individuelles Angebot. Dank Aufstiegs-BAföG kann ein Großteil der Kosten gefördert werden."
+    a: "Die Kosten variieren je nach Ausbildungsklasse und Umfang. Kontaktieren Sie uns für ein individuelles Angebot mit transparentem Leistungsumfang. Mögliche Zuschüsse oder Darlehen hängen von der jeweiligen Förderentscheidung ab."
   },
   {
     q: "An welchen Standorten bieten Sie die Fahrlehrer-Ausbildung an?",
@@ -138,8 +87,8 @@ const faqItems = [
     a: "Bei uns können Sie den Fahrlehrerschein der Klasse BE (Grundklasse), CE (LKW) und DE (Bus) erwerben."
   },
   {
-    q: "Was verdient ein Fahrlehrer?",
-    a: "Das Einstiegsgehalt für Fahrlehrer liegt in Deutschland bei ca. 2.800–3.500 € brutto. Mit Erfahrung und Zusatzqualifikationen (CE, DE) sind 3.500–5.000 € und mehr möglich. Die Nachfrage nach Fahrlehrern ist aktuell sehr hoch."
+    q: "Welche beruflichen Möglichkeiten bietet die Fahrlehrerlaubnis?",
+    a: "Mit der Fahrlehrerlaubnis können Sie in Fahrschulen ausbilden. Zusätzliche Klassen erweitern die Bereiche, in denen Sie unterrichten dürfen. Die konkreten Einsatzmöglichkeiten hängen vom jeweiligen Arbeitsverhältnis ab."
   },
 ];
 
@@ -164,10 +113,10 @@ const ausbildungsinhalte = [
 
 // ─── USPs ───────────────────────────────────────────────────
 const usps = [
-  { icon: Shield, title: "Staatlich anerkannt", desc: "TQCert-zertifizierte Ausbildungsstätte nach AZAV" },
+  { icon: Shield, title: "Zertifizierte Ausbildung", desc: "TQCert-zertifizierte Ausbildungsstätte nach AZAV" },
   { icon: Users, title: "Kleine Gruppen", desc: "Individuelle Betreuung in überschaubaren Klassen" },
   { icon: Car, title: "Moderne Fahrzeuge", desc: "Ausbildung auf aktuellen Schulungsfahrzeugen" },
-  { icon: Award, title: "Hohe Bestehensquote", desc: "Überdurchschnittliche Erfolgsquote bei Prüfungen" },
+  { icon: Award, title: "Praxisnahe Ausbildung", desc: "Theoretische und praktische Ausbildungsinhalte" },
   { icon: Euro, title: "Förderung möglich", desc: "Aufstiegs-BAföG, Bildungsgutschein & mehr" },
   { icon: MapPin, title: "3 Standorte", desc: "Hannover, Garbsen und Bremen" },
 ];
@@ -199,7 +148,7 @@ function useFahrlehrerDates(courseId: string | undefined) {
 // ═════════════════════════════════════════════════════════════
 export default function FahrlehrerPage() {
   const { data: settings } = useSiteSettings();
-  const { data: course } = useCourse("fahrlehrer");
+  const { data: course } = useCourse("fahrlehrer-ausbildung-be");
   const { data: courseDates = [] } = useFahrlehrerDates(course?.id);
 
   return (
@@ -214,6 +163,11 @@ export default function FahrlehrerPage() {
             src={fahrlehrerHero}
             alt="Fahrlehrer-Ausbildung bei METROPOL Bildungszentrum"
             className="absolute inset-0 w-full h-full object-cover"
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
           <div className="relative z-10 section-container py-16 sm:py-24 flex flex-col justify-center min-h-[500px] sm:min-h-[600px]">
@@ -221,13 +175,18 @@ export default function FahrlehrerPage() {
               <span className="inline-block bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full mb-6">
                 Jetzt Fahrlehrer werden
               </span>
+              <div className="mb-4">
+                <nav aria-label="Brotkrumen" className="text-sm text-white/70">
+                  <Link to="/" className="hover:text-white">Startseite</Link> / <span aria-current="page" className="text-white">Fahrlehrer-Ausbildung</span>
+                </nav>
+              </div>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
                 Fahrlehrer-Ausbildung
                 <span className="block text-accent">in Niedersachsen & Bremen</span>
               </h1>
               <p className="text-lg sm:text-xl text-white/90 mb-8 max-w-xl">
-                Starten Sie Ihre Karriere als staatlich anerkannter Fahrlehrer – mit 
-                Aufstiegs-BAföG förderfähig. Klassen BE, CE & DE.
+                Starten Sie Ihre Ausbildung als Fahrlehrer – mit theoretischen und
+                praktischen Inhalten für die Klassen BE, CE & DE. Wir beraten Sie zu Fördermöglichkeiten.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button size="lg" className="text-base" asChild>
@@ -246,7 +205,7 @@ export default function FahrlehrerPage() {
               <div className="flex flex-wrap gap-6 mt-8 text-white/80 text-sm">
                 <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-accent" /> Aufstiegs-BAföG</span>
                 <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-accent" /> 3 Standorte</span>
-                <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-accent" /> Hohe Bestehensquote</span>
+                <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-accent" /> Praxisnahe Ausbildung</span>
               </div>
             </div>
           </div>
@@ -257,8 +216,8 @@ export default function FahrlehrerPage() {
       <section className="bg-secondary border-y border-border py-5">
         <div className="section-container flex flex-wrap items-center justify-center gap-8 text-foreground">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-            4.8 Google Bewertung
+            <Award className="h-4 w-4 text-primary" />
+            Persönliche Ausbildungsberatung
           </div>
           <div className="hidden sm:block w-px h-6 bg-border" />
           <div className="flex items-center gap-3">
@@ -268,7 +227,7 @@ export default function FahrlehrerPage() {
           <div className="hidden sm:block w-px h-6 bg-border" />
           <div className="flex items-center gap-3">
             <img src={agenturLogo} alt="Agentur für Arbeit" className="h-10" />
-            <span className="text-sm font-medium">Förderfähig</span>
+            <span className="text-sm font-medium">Förderberatung</span>
           </div>
         </div>
       </section>
@@ -410,7 +369,7 @@ export default function FahrlehrerPage() {
                   "Polizeiliches Führungszeugnis",
                   "Ärztliches Gutachten (Sehtest & Gesundheit)",
                   "Gute Deutschkenntnisse (mind. B2)",
-                  "Keine Eintragungen im Fahreignungsregister (max. 1 Punkt)",
+                  "Fahreignungsnachweis nach den geltenden Bestimmungen",
                 ].map((req, i) => (
                   <li key={i} className="flex items-start gap-4">
                     <span className="flex items-center justify-center w-7 h-7 rounded-full bg-accent text-accent-foreground text-sm font-bold shrink-0 mt-0.5">
@@ -447,14 +406,14 @@ export default function FahrlehrerPage() {
                   <h2 className="font-display text-3xl sm:text-4xl font-bold">Förderung & Finanzierung</h2>
                 </div>
                 <p className="text-primary-foreground/90 text-lg mb-8 max-w-2xl">
-                  Die Fahrlehrer-Ausbildung ist förderfähig – Sie müssen die Kosten nicht alleine tragen!
+                  Für die Fahrlehrer-Ausbildung kommen verschiedene Finanzierungs- und Fördermöglichkeiten infrage. Wir besprechen mit Ihnen die passenden nächsten Schritte.
                 </p>
                 <div className="grid sm:grid-cols-2 gap-6 mb-8">
                   {[
-                    { title: "Aufstiegs-BAföG", desc: "Bis zu 75% Zuschuss + zinsgünstiges Darlehen für den Rest. Altersunabhängig!" },
-                    { title: "Bildungsgutschein", desc: "Bei Arbeitslosigkeit oder drohender Arbeitslosigkeit bis zu 100% Förderung durch die Agentur für Arbeit." },
-                    { title: "Ratenzahlung", desc: "Flexible Ratenzahlungsmodelle nach individueller Vereinbarung möglich." },
-                    { title: "Steuerlich absetzbar", desc: "Ausbildungskosten können als Werbungskosten in der Steuererklärung geltend gemacht werden." },
+                    { title: "Aufstiegs-BAföG", desc: "Zuschüsse und Darlehen sind nach den jeweiligen gesetzlichen Voraussetzungen möglich." },
+                    { title: "Bildungsgutschein", desc: "Die Agentur für Arbeit prüft im Beratungsgespräch, ob Ihre Weiterbildung gefördert werden kann." },
+                    { title: "Individuelle Beratung", desc: "Wir besprechen mit Ihnen die vorhandenen Finanzierungsmöglichkeiten für Ihren Kurs." },
+                    { title: "Steuerliche Fragen", desc: "Ob Kosten steuerlich berücksichtigt werden können, hängt von Ihrer persönlichen Situation ab." },
                   ].map(f => (
                     <div key={f.title} className="bg-primary-foreground/10 rounded-xl p-5">
                       <h3 className="font-bold text-lg mb-2">{f.title}</h3>

@@ -17,25 +17,25 @@ const steps = [
     icon: Phone,
     title: "1. Kostenlose Beratung",
     description:
-      "Wir klären in 10 Minuten, welche Ausbildung zu Ihnen passt – LKW, Bus, Berufskraftfahrer oder Fahrlehrer (m/w/d).",
+      "Wir besprechen persönlich, welche Ausbildung zu Ihnen passt – LKW, Bus, Berufskraftfahrer oder Fahrlehrer (m/w/d).",
   },
   {
     icon: FileCheck,
     title: "2. Bildungsgutschein beantragen",
     description:
-      "Sie erhalten von uns ein Angebot und alle AZAV-Nachweise für Agentur für Arbeit oder Jobcenter – wir helfen beim Antrag.",
+      "Sie erhalten von uns ein Angebot und die vorhandenen Kursunterlagen für das Beratungsgespräch mit der Agentur für Arbeit.",
   },
   {
     icon: GraduationCap,
     title: "3. Ausbildung starten",
     description:
-      "Nach Bewilligung geht es los – mit festen Kursterminen an unseren Standorten Hannover, Garbsen und Bremen.",
+      "Nach Bewilligung stimmen wir den verfügbaren Kursbeginn und den passenden Standort mit Ihnen ab.",
   },
   {
     icon: CheckCircle2,
-    title: "4. Führerschein in der Tasche",
+    title: "4. Ausbildung abschließen",
     description:
-      "Prüfung bestanden, Zertifikat erhalten – und mit unserem Netzwerk direkt in den neuen Job starten.",
+      "Nach den erforderlichen Ausbildungs- und Prüfungsschritten erhalten Sie den zum Kurs gehörenden Abschluss beziehungsweise Nachweis.",
   },
 ];
 
@@ -51,7 +51,7 @@ export function Bildungsgutschein() {
           <div className="max-w-3xl mx-auto text-center mb-14">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4">
               <CreditCard className="h-4 w-4" />
-              100 % Förderung möglich
+              Individuelle Förderung prüfen
             </span>
             <h2
               id="bildungsgutschein-heading"

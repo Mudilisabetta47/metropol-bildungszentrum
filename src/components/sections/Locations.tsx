@@ -41,6 +41,7 @@ export function Locations() {
                         width="100%"
                         height="100%"
                         style={{ border: 0 }}
+                        title={`Karte Standort ${location.name}`}
                         allowFullScreen
                         loading="lazy"
                         referrerPolicy="no-referrer-when-downgrade"

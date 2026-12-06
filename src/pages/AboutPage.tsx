@@ -38,9 +38,9 @@ export default function AboutPage() {
               Ihr Partner für berufliche Mobilität
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Das Metropol Bildungszentrum ist Ihr zuverlässiger Partner für professionelle Aus- und Weiterbildung 
-              im Transportwesen. Mit drei Standorten in Niedersachsen und Bremen bilden wir jährlich hunderte 
-              Berufskraftfahrer*innen, Busfahrer*innen und Fahrlehrer*innen aus.
+              Das Metropol Bildungszentrum ist Ihr Partner für professionelle Aus- und Weiterbildung 
+              im Transportwesen. An unseren Standorten in Niedersachsen und Bremen qualifizieren wir
+              Berufskraftfahrer*innen, Busfahrer*innen und Fahrlehrer*innen.
             </p>
           </AnimatedSection>
         </div>
@@ -56,6 +56,10 @@ export default function AboutPage() {
                 src={fleetTeam}
                 alt="Unser Team"
                 className="rounded-2xl shadow-xl w-full hover:shadow-2xl transition-shadow duration-500"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
               />
             </AnimatedSection>
             <AnimatedSection direction="right" delay={200}>
@@ -72,7 +76,7 @@ export default function AboutPage() {
                   { icon: Target, title: "Praxisorientiert", desc: "Lernen am echten Fahrzeug" },
                   { icon: Heart, title: "Persönlich", desc: "Individuelle Betreuung" },
                   { icon: Shield, title: "Zertifiziert", desc: "AZAV & TQCert" },
-                  { icon: Users, title: "Erfahren", desc: "20+ Jahre Expertise" },
+                  { icon: Users, title: "Praxisnah", desc: "Ausbildung für den Berufsalltag" },
                 ].map((item, i) => (
                   <AnimatedSection key={item.title} delay={300 + i * 100}>
                     <div className="flex items-start gap-3 group">
@@ -103,9 +107,9 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
             {[
               { value: "3", label: "Standorte" },
-              { value: "20", label: "Jahre Erfahrung", suffix: "+" },
-              { value: "500", label: "Absolventen jährlich", suffix: "+" },
-              { value: "95", label: "Bestehensquote", suffix: "%" },
+              { value: "C/CE", label: "LKW-Ausbildung" },
+              { value: "D/DE", label: "Bus-Ausbildung" },
+              { value: "1–5", label: "BKF-Module" },
             ].map((stat) => (
               <div key={stat.label}>
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} />
@@ -150,6 +154,10 @@ export default function AboutPage() {
                 src={fleetVehicles}
                 alt="Unsere Fahrzeugflotte"
                 className="rounded-2xl shadow-xl w-full hover:shadow-2xl transition-shadow duration-500"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
               />
             </AnimatedSection>
           </div>
@@ -165,8 +173,8 @@ export default function AboutPage() {
               Zertifizierungen & Qualität
             </h2>
             <p className="text-muted-foreground">
-              Als AZAV-zertifizierter Bildungsträger erfüllen wir höchste Qualitätsstandards und ermöglichen 
-              die 100% Förderung durch die Agentur für Arbeit.
+              Als AZAV-zertifizierter Bildungsträger werden unsere Qualitätsprozesse durch unabhängige
+              Prüfstellen kontrolliert. Über eine Förderung entscheidet die Agentur für Arbeit individuell.
             </p>
           </AnimatedSection>
           <div className="flex flex-wrap justify-center items-center gap-8">

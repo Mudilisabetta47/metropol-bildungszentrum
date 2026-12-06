@@ -6,30 +6,30 @@ export interface BgFaq {
 export const bildungsgutscheinFaqs: BgFaq[] = [
   {
     q: "Kann ich mit einem Bildungsgutschein der Agentur für Arbeit zu METROPOL kommen?",
-    a: "Ja. METROPOL Bildungszentrum ist ein AZAV-zertifizierter Bildungsträger in Hannover, Garbsen und Bremen. Ihr Bildungsgutschein von der Agentur für Arbeit oder vom Jobcenter wird bei uns für alle geförderten Maßnahmen anerkannt – von der LKW-Ausbildung (Klasse C/CE) über die Busausbildung (Klasse D/DE) bis zur Berufskraftfahrer-Weiterbildung und Fahrlehrer-Ausbildung.",
+    a: "Eine Weiterbildung bei METROPOL kann mit einem Bildungsgutschein gefördert werden, wenn die Voraussetzungen vorliegen und die ausgewählte Maßnahme sowie der Bildungsträger zugelassen sind. Die Entscheidung trifft die Agentur für Arbeit im individuellen Beratungsgespräch. Wir unterstützen Sie bei den erforderlichen Unterlagen.",
   },
   {
     q: "Wie kann ich einen Bildungsgutschein beantragen?",
-    a: "Den Bildungsgutschein beantragen Sie bei Ihrer Arbeitsvermittlung der Agentur für Arbeit oder bei Ihrem Jobcenter. Vereinbaren Sie dort ein Beratungsgespräch und begründen Sie Ihren Weiterbildungswunsch. Wir stellen Ihnen vorab ein kostenloses Angebot mit allen AZAV-Nachweisen und der Maßnahmennummer aus, das Sie beim Antrag vorlegen können.",
+    a: "Wenden Sie sich an Ihre Arbeitsvermittlung der Agentur für Arbeit. In einem persönlichen Beratungsgespräch werden Ihre Situation, Ihr Weiterbildungsziel und die individuellen Voraussetzungen geprüft. Für das Gespräch können Sie unsere Kursinformationen und ein individuelles Angebot verwenden.",
   },
   {
-    q: "Für welche Weiterbildungen gilt der Bildungsgutschein?",
-    a: "Für alle AZAV-zertifizierten Maßnahmen bei uns: LKW-Ausbildung Klasse C/CE, Busausbildung Klasse D/DE, beschleunigte Grundqualifikation nach BKrFQG, BKF-Weiterbildung Module 1–5 sowie die Fahrlehrer-Ausbildung (m/w/d).",
+    q: "Für welche Weiterbildungen kommt ein Bildungsgutschein infrage?",
+    a: "Grundsätzlich muss die konkrete Weiterbildung für die Förderung zugelassen sein. Auf dieser Seite finden Sie unsere Angebote für LKW, Bus, beschleunigte Grundqualifikation, BKF-Weiterbildung und Fahrlehrer. Wir klären mit Ihnen, welche Unterlagen die Agentur für Arbeit für den gewählten Kurs benötigt.",
   },
   {
-    q: "Was kostet mich die Weiterbildung mit Bildungsgutschein?",
-    a: "In der Regel nichts. Bei einer Förderung durch Agentur für Arbeit oder Jobcenter werden die Lehrgangskosten zu 100 % übernommen. Wir sind zudem nach §4 Nr. 21 UStG umsatzsteuerbefreit – es entstehen keine versteckten Mehrwertsteuerkosten.",
+    q: "Welche Kosten übernimmt ein Bildungsgutschein?",
+    a: "Wenn ein Bildungsgutschein erteilt wird, sichert die Agentur für Arbeit die Übernahme der darin festgelegten Weiterbildungskosten zu. Umfang und Voraussetzungen stehen in Ihrer individuellen Bewilligung. Eine Förderzusage besteht erst nach der Entscheidung der Agentur für Arbeit.",
   },
   {
     q: "Wie lange ist ein Bildungsgutschein gültig?",
-    a: "Ein Bildungsgutschein ist üblicherweise drei Monate gültig und muss in diesem Zeitraum bei einem zugelassenen Träger eingelöst werden. Melden Sie sich frühzeitig bei uns, damit wir Ihnen einen passenden Kursstart in Hannover, Garbsen oder Bremen sichern können.",
+    a: "Die Geltungsdauer, das Bildungsziel und der regionale Bezug stehen auf Ihrem individuellen Bildungsgutschein. Prüfen Sie diese Angaben und lassen Sie uns die Daten gemeinsam mit Ihrem Wunschkurs abstimmen.",
   },
   {
     q: "Wie schnell kann ich mit dem Bildungsgutschein starten?",
-    a: "Sobald der Bildungsgutschein vorliegt, können Sie an unseren Standorten Hannover, Garbsen und Bremen meist innerhalb weniger Tage einsteigen. Bei laufenden Kursen prüfen wir kurzfristig freie Plätze für Sie.",
+    a: "Der Start hängt von Ihrer Bewilligung, dem gewählten Kurs und den verfügbaren Terminen ab. Nach Ihrer Anfrage nennen wir Ihnen die aktuell verfügbaren Starttermine und den passenden Standort.",
   },
   {
     q: "Welche Unterlagen brauche ich zum Einlösen des Bildungsgutscheins?",
-    a: "Bildungsgutschein, Personalausweis und Ihr vorhandener Führerschein. Alles Weitere – Anmeldung, Trägermeldung und Abrechnung mit der Agentur für Arbeit – übernehmen wir für Sie.",
+    a: "Bringen Sie Ihren Bildungsgutschein, Ihren Personalausweis und Ihren vorhandenen Führerschein mit. Falls der gewählte Kurs weitere Nachweise erfordert, informieren wir Sie vor der Anmeldung.",
   },
 ];

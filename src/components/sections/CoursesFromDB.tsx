@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Clock, MapPin, Truck, Bus, GraduationCap, BookOpen, Award, Flame, Users, Loader2 } from "lucide-react";
+import { ArrowRight, Clock, Truck, Bus, GraduationCap, BookOpen, Award, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCourses } from "@/hooks/useCourses";
@@ -30,54 +30,9 @@ const categoryIcons: Record<string, typeof Truck> = {
 // Featured courses (slugs)
 const featuredSlugs = ["c-ce", "d-de"];
 
-interface CourseCapacityData {
-  maxSpots: number;
-  spotsLeft: number;
-}
-
-// Marketing capacity data - varied values for all courses to look authentic
-// Mix of urgent, moderate, and relaxed to appear natural
-const marketingCapacity: Record<string, CourseCapacityData> = {
-  "c-ce": { maxSpots: 20, spotsLeft: 4 },
-  "d-de": { maxSpots: 18, spotsLeft: 3 },
-  "c1-c1e": { maxSpots: 15, spotsLeft: 9 },
-  "fahrlehrer-ausbildung-be": { maxSpots: 12, spotsLeft: 2 },
-  "fahrlehrer-ce": { maxSpots: 10, spotsLeft: 6 },
-  "fahrlehrer-de": { maxSpots: 10, spotsLeft: 8 },
-  "fahrlehrer-a": { maxSpots: 10, spotsLeft: 7 },
-  "fahrlehrer-fortbildungslehrgang-53-abs-1": { maxSpots: 20, spotsLeft: 14 },
-  "fortbildungslehrgang-fuer-ausbildungsfahrlehrer-53-abs-3": { maxSpots: 20, spotsLeft: 16 },
-  "bkf-weiterbildung-module-1-5-nach-bkrfqg": { maxSpots: 25, spotsLeft: 8 },
-  "bkf-weiterbildung-modul-1-eco-training-assistenzsysteme": { maxSpots: 20, spotsLeft: 11 },
-  "bkf-weiterbildung-modul-2-sozialvorschriften-fahrtenschreiber": { maxSpots: 20, spotsLeft: 6 },
-  "bkf-weiterbildung-modul-3-sicher-gesund-unterwegs": { maxSpots: 20, spotsLeft: 13 },
-  "bkf-weiterbildung-modul-4-professionell-kundenorientiert": { maxSpots: 20, spotsLeft: 5 },
-  "bkf-weiterbildung-modul-5-gueterverkehr-spezial": { maxSpots: 20, spotsLeft: 10 },
-  "bkf-weiterbildung-modul-1-intelligent-fahren": { maxSpots: 20, spotsLeft: 12 },
-  "bkf-weiterbildung-modul-2-rechtssicher-dokumentieren": { maxSpots: 20, spotsLeft: 7 },
-  "bkf-weiterbildung-modul-3-sicher-und-gesund-unterwegs": { maxSpots: 20, spotsLeft: 15 },
-  "bkf-weiterbildung-modul-4-professionell-kundenorientiertu": { maxSpots: 20, spotsLeft: 4 },
-  "bkf-weiterbildung-modul-5-personenverkehr-spezial": { maxSpots: 20, spotsLeft: 9 },
-  "citylogistiker": { maxSpots: 14, spotsLeft: 7 },
-  "auslieferungsfahrer": { maxSpots: 16, spotsLeft: 11 },
-};
-
-function getUrgencyLevel(spotsLeft: number, maxSpots: number) {
-  const percentage = (spotsLeft / maxSpots) * 100;
-  if (spotsLeft <= 2) return "critical";
-  if (spotsLeft <= 4) return "warning";
-  if (percentage <= 40) return "moderate";
-  return "normal";
-}
-
 export function CoursesFromDB() {
   const [activeCategory, setActiveCategory] = useState("all");
   const { data: courses, isLoading, error } = useCourses();
-
-  // Return capacity for all courses – fallback for unlisted ones
-  const getCapacity = (slug: string): CourseCapacityData => {
-    return marketingCapacity[slug] || { maxSpots: 20, spotsLeft: 12 };
-  };
 
   const filteredCourses = courses?.filter(course => 
     activeCategory === "all" || course.category === activeCategory
@@ -146,28 +101,17 @@ export function CoursesFromDB() {
           {filteredCourses.map((course, index) => {
             const Icon = categoryIcons[course.category] || Truck;
             const isFeatured = featuredSlugs.includes(course.slug);
-            const capacity = getCapacity(course.slug);
-            const urgency = getUrgencyLevel(capacity.spotsLeft, capacity.maxSpots);
-            const isUrgent = urgency === "critical" || urgency === "warning";
             
             return (
               <AnimatedSection key={course.id} delay={index * 80}>
               <div
                 className={cn(
                   "card-elevated rounded-3xl border border-border/60 p-7 flex flex-col relative overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300",
-                  isFeatured && "ring-2 ring-primary",
-                  isUrgent && "ring-2 ring-destructive/50"
+                  isFeatured && "ring-2 ring-primary"
                 )}
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                {/* Urgency Badge */}
-                {isUrgent && (
-                  <div className="absolute -top-1 -right-12 rotate-45 bg-destructive text-destructive-foreground text-xs font-bold px-12 py-1">
-                    Fast ausgebucht!
-                  </div>
-                )}
-
-                {isFeatured && !isUrgent && (
+                {isFeatured && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4 self-start">
                     <Award className="h-3.5 w-3.5" />
                     Beliebt
@@ -199,61 +143,15 @@ export function CoursesFromDB() {
                       <span>{course.duration_info}</span>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span>3 Standorte</span>
-                  </div>
-                </div>
-
-                {/* Capacity indicator */}
-                <div className={cn(
-                  "mb-4 p-3 rounded-lg border",
-                  urgency === "critical" && "bg-destructive/10 border-destructive/30",
-                  urgency === "warning" && "bg-orange-500/10 border-orange-500/30",
-                  urgency === "moderate" && "bg-yellow-500/10 border-yellow-500/30",
-                  urgency === "normal" && "bg-muted/50 border-border"
-                )}>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      {isUrgent && <Flame className="h-4 w-4 text-destructive animate-pulse" />}
-                      <Users className={cn(
-                        "h-4 w-4",
-                        isUrgent ? "text-destructive" : "text-muted-foreground"
-                      )} />
-                      <span className={cn(
-                        "text-sm font-medium",
-                        urgency === "critical" && "text-destructive",
-                        urgency === "warning" && "text-orange-600 dark:text-orange-400"
-                      )}>
-                        {capacity.spotsLeft <= 2 
-                          ? `Nur noch ${capacity.spotsLeft} Plätze!` 
-                          : `Noch ${capacity.spotsLeft} von ${capacity.maxSpots} Plätzen`}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className={cn(
-                        "h-full rounded-full transition-all duration-500",
-                        urgency === "critical" && "bg-destructive",
-                        urgency === "warning" && "bg-orange-500",
-                        urgency === "moderate" && "bg-yellow-500",
-                        urgency === "normal" && "bg-primary"
-                      )}
-                      style={{ 
-                        width: `${((capacity.maxSpots - capacity.spotsLeft) / capacity.maxSpots) * 100}%` 
-                      }}
-                    />
-                  </div>
                 </div>
 
                 <Button 
-                  variant={isUrgent ? "destructive" : "default"} 
+                  variant="default" 
                   className="w-full group" 
                   asChild
                 >
                   <Link to={`/fuehrerschein/${course.slug}`}>
-                    {isUrgent ? "Jetzt Platz sichern" : "Mehr erfahren"}
+                    Mehr erfahren
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </Button>

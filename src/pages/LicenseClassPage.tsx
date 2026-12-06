@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ArrowRight, Clock, MapPin, Calendar, CheckCircle, Phone, Euro, Award, Users, FileText, Loader2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -15,6 +15,9 @@ import trucksImage from "@/assets/trucks-metropol.jpg";
 import busImage from "@/assets/bus-metropol.jpg";
 import fleetTeam from "@/assets/fleet-team.webp";
 import { useSiteSettings, formatPhoneLink } from "@/hooks/useSiteSettings";
+import { Seo } from "@/components/seo/Seo";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { PRIVATE_ROBOTS, SITE_URL } from "@/config/seo";
 
 // Map category to hero image
 const categoryImages: Record<string, string> = {
@@ -22,17 +25,15 @@ const categoryImages: Record<string, string> = {
   bus: busImage,
   fahrlehrer: fleetTeam,
   bkf: trucksImage,
-  sprache: fleetTeam,
   sonstige: fleetTeam,
 };
 
 // Default funding text per category
 const categoryFunding: Record<string, string> = {
-  lkw: "100% Förderung durch Bildungsgutschein der Agentur für Arbeit oder des Jobcenters möglich.",
-  bus: "100% Förderung durch Bildungsgutschein der Agentur für Arbeit oder des Jobcenters möglich.",
-  fahrlehrer: "Förderung durch Aufstiegs-BAföG oder Bildungsgutschein möglich.",
-  bkf: "Bei Arbeitslosigkeit oder drohender Arbeitslosigkeit kann die Weiterbildung gefördert werden.",
-  sprache: "Förderung über Integrationskurse oder BAMF möglich.",
+  lkw: "Eine Förderung durch einen Bildungsgutschein ist nach individueller Prüfung durch die Agentur für Arbeit möglich.",
+  bus: "Eine Förderung durch einen Bildungsgutschein ist nach individueller Prüfung durch die Agentur für Arbeit möglich.",
+  fahrlehrer: "Informieren Sie sich über Aufstiegs-BAföG und weitere Fördermöglichkeiten.",
+  bkf: "Ob eine Förderung möglich ist, prüft die Agentur für Arbeit im individuellen Beratungsgespräch.",
   sonstige: "Fragen Sie uns nach Fördermöglichkeiten.",
 };
 
@@ -42,7 +43,6 @@ const categorySubtitles: Record<string, string> = {
   bus: "Busführerschein für Personenbeförderung",
   fahrlehrer: "Werden Sie staatlich anerkannter Fahrlehrer",
   bkf: "Module 1-5 für Berufskraftfahrer",
-  sprache: "Deutsch für den Berufsalltag",
   sonstige: "Qualifizierung für den Beruf",
 };
 
@@ -54,7 +54,7 @@ interface CourseDate {
   end_time: string | null;
   max_participants: number;
   current_participants: number;
-  locations: { name: string } | null;
+  locations: { name: string; slug: string } | null;
 }
 
 // Hook to fetch course dates
@@ -74,7 +74,7 @@ function useCourseDates(courseId: string | undefined) {
           end_time,
           max_participants,
           current_participants,
-          locations (name)
+          locations (name, slug)
         `)
         .eq("course_id", courseId)
         .eq("is_active", true)
@@ -89,73 +89,12 @@ function useCourseDates(courseId: string | undefined) {
   });
 }
 
-// Hook to fetch all active locations
-function useLocations() {
-  return useQuery({
-    queryKey: ["active-locations"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("locations")
-        .select("name")
-        .eq("is_active", true);
-      if (error) throw error;
-      return data?.map(l => l.name) || [];
-    },
-  });
-}
-
 export default function LicenseClassPage() {
   const { classType } = useParams<{ classType: string }>();
   const { data: course, isLoading, error } = useCourse(classType || "");
   const { data: courseDates = [] } = useCourseDates(course?.id);
-  const { data: allLocations = [] } = useLocations();
   const [selectedModuleInfo, setSelectedModuleInfo] = useState<string | null>(null);
   const { data: settings } = useSiteSettings();
-
-  // SEO: dynamic meta title & description including "(m/w/d)" for better job-search rankings
-  useEffect(() => {
-    if (!course) return;
-
-    const baseTitle = course.title.includes("(m/w/d)")
-      ? course.title
-      : `${course.title} (m/w/d)`;
-    const metaTitle = `${baseTitle} | Metropol Bildungszentrum`;
-
-    const shortDesc = (course.description || "").replace(/\s+/g, " ").trim();
-    const descBase = shortDesc
-      ? shortDesc
-      : `Professionelle Ausbildung "${course.title}" für Berufskraftfahrer (m/w/d) in Hannover, Garbsen und Bremen.`;
-    const metaDescription = `${descBase} AZAV-zertifiziert, 100% Förderung durch Bildungsgutschein möglich. Jetzt Beratung anfragen!`.slice(0, 300);
-
-    const previousTitle = document.title;
-    document.title = metaTitle;
-
-    let metaEl = document.querySelector('meta[name="description"]');
-    const previousDesc = metaEl?.getAttribute("content") ?? null;
-    if (!metaEl) {
-      metaEl = document.createElement("meta");
-      metaEl.setAttribute("name", "description");
-      document.head.appendChild(metaEl);
-    }
-    metaEl.setAttribute("content", metaDescription);
-
-    const setOg = (property: string, content: string) => {
-      let el = document.querySelector(`meta[property="${property}"]`);
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute("property", property);
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", content);
-    };
-    setOg("og:title", metaTitle);
-    setOg("og:description", metaDescription);
-
-    return () => {
-      document.title = previousTitle;
-      if (previousDesc !== null) metaEl?.setAttribute("content", previousDesc);
-    };
-  }, [course]);
 
   const handleModuleSelect = (moduleName: string, date: string) => {
     setSelectedModuleInfo(`${moduleName} – ${date}`);
@@ -179,6 +118,7 @@ export default function LicenseClassPage() {
   if (error || !course) {
     return (
       <div className="min-h-screen">
+        <Seo title="Kurs nicht gefunden | METROPOL" description="Der angeforderte Kurs ist nicht verfügbar." robots={PRIVATE_ROBOTS} />
         <Header />
         <div className="flex items-center justify-center py-32">
           <div className="text-center">
@@ -196,7 +136,7 @@ export default function LicenseClassPage() {
     );
   }
 
-  const isBKFWeiterbildung = course.slug === "bkf-weiterbildung";
+  const isBKFWeiterbildung = ["bkf-weiterbildung", "bkf-weiterbildung-module-1-5-nach-bkrfqg"].includes(course.slug);
   const heroImage = categoryImages[course.category] || fleetTeam;
   const subtitle = categorySubtitles[course.category] || "Professionelle Ausbildung";
   const funding = categoryFunding[course.category] || "Fragen Sie uns nach Fördermöglichkeiten.";
@@ -208,13 +148,57 @@ export default function LicenseClassPage() {
     format(new Date(cd.start_date), "dd.MM.yyyy", { locale: de })
   );
 
-  // Get unique locations from course dates, fallback to all locations
-  const courseLocations = courseDates.length > 0
-    ? [...new Set(courseDates.map(cd => cd.locations?.name).filter(Boolean))]
-    : allLocations;
+  const courseLocations = Array.from(
+    new Map(
+      courseDates
+        .filter((date) => date.locations)
+        .map((date) => [date.locations!.slug, date.locations!]),
+    ).values(),
+  );
+  const coursePath = `/fuehrerschein/${course.slug}`;
+  const canonicalCoursePath = course.slug === "bkf-weiterbildung-modul-3-sicher-gesund-unterwegs"
+    ? "/fuehrerschein/bkf-weiterbildung-modul-3-sicher-und-gesund-unterwegs"
+    : coursePath;
+  const baseTitle = course.title.includes("(m/w/d)") ? course.title : `${course.title} (m/w/d)`;
+  const metaTitle = `${baseTitle} | METROPOL`;
+  const shortDescription = (course.description || `Kursdetails zu ${course.title}`).replace(/\s+/g, " ").trim();
+  const metaDescription = `${shortDescription} Voraussetzungen, Termine und persönliche Beratung bei METROPOL.`.slice(0, 240);
+  const courseSchema = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "@id": `${SITE_URL}${canonicalCoursePath}#course`,
+    name: course.title,
+    description: shortDescription,
+    url: `${SITE_URL}${canonicalCoursePath}`,
+    provider: { "@id": `${SITE_URL}/#organization` },
+    courseMode: "onsite",
+    availableLanguage: ["German"],
+    ...(courseDates.length > 0 ? {
+      hasCourseInstance: courseDates.map((date) => ({
+        "@type": "CourseInstance",
+        courseMode: "onsite",
+        startDate: date.start_date,
+        endDate: date.end_date || undefined,
+        location: date.locations ? { "@id": `${SITE_URL}/standort/${date.locations.slug}#location` } : undefined,
+      })),
+    } : {}),
+  };
 
   return (
     <div className="min-h-screen">
+      <Seo
+        title={metaTitle}
+        description={metaDescription}
+        path={coursePath}
+        canonicalPath={canonicalCoursePath}
+        image={heroImage}
+        breadcrumbs={[
+          { name: "Startseite", path: "/" },
+          { name: "Berufskraftfahrer", path: "/berufskraftfahrer" },
+          { name: course.title, path: canonicalCoursePath },
+        ]}
+        schemas={[courseSchema]}
+      />
       <Header />
       
       {/* Hero Section with Image */}
@@ -224,13 +208,22 @@ export default function LicenseClassPage() {
             src={heroImage}
             alt={course.title}
             className="w-full h-full object-cover"
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
             <div className="section-container">
-              <Link to="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-4 transition-colors text-sm">
-                ← Zurück zur Startseite
-              </Link>
+              <div className="mb-4">
+                <Breadcrumbs inverse items={[
+                  { name: "Startseite", path: "/" },
+                  { name: "Berufskraftfahrer", path: "/berufskraftfahrer" },
+                  { name: course.title, path: canonicalCoursePath },
+                ]} />
+              </div>
               <p className="text-white/80 font-medium mb-2">{subtitle}</p>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
                 {course.title}
@@ -265,14 +258,14 @@ export default function LicenseClassPage() {
                 {courseLocations.length > 0 && (
                   <div className="flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-primary" />
-                    <span className="font-medium">{courseLocations.slice(0, 3).join(", ")}</span>
+                    <span className="font-medium">{courseLocations.slice(0, 3).map((location) => location.name).join(", ")}</span>
                   </div>
                 )}
               </div>
             </div>
 
             <div className="bg-primary text-primary-foreground rounded-xl p-6">
-              <h3 className="font-display font-bold text-lg mb-4">Jetzt anmelden</h3>
+              <h2 className="font-display font-bold text-lg mb-4">Jetzt anmelden</h2>
               <div className="space-y-4 mb-6">
                 <Button variant="heroWhite" size="lg" className="w-full" asChild>
                   <a href="#kontakt">
@@ -299,7 +292,7 @@ export default function LicenseClassPage() {
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
               <Calendar className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-display font-bold text-lg mb-3">Nächste Starttermine</h3>
+              <h2 className="font-display font-bold text-lg mb-3">Nächste Starttermine</h2>
               {nextDates.length > 0 ? (
                 <ul className="space-y-2">
                   {nextDates.map((date) => (
@@ -316,19 +309,21 @@ export default function LicenseClassPage() {
             
             <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
               <Award className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-display font-bold text-lg mb-3">Förderung</h3>
+              <h2 className="font-display font-bold text-lg mb-3">Förderung</h2>
               <p className="text-muted-foreground text-sm">{funding}</p>
             </div>
             
             <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
               <Users className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-display font-bold text-lg mb-3">Standorte</h3>
+              <h2 className="font-display font-bold text-lg mb-3">Standorte</h2>
               {courseLocations.length > 0 ? (
                 <ul className="space-y-2">
                   {courseLocations.map((location) => (
-                    <li key={location} className="flex items-center gap-2 text-muted-foreground">
+                    <li key={location.slug} className="flex items-center gap-2 text-muted-foreground">
                       <MapPin className="h-4 w-4 text-primary" />
-                      {location}
+                      <Link to={`/standort/${location.slug}`} className="hover:text-primary hover:underline">
+                        {location.name}
+                      </Link>
                     </li>
                   ))}
                 </ul>

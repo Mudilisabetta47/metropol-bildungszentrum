@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { TrafficSignPattern } from "@/components/ui/TrafficSignPattern";
+import fleetTeam from "@/assets/fleet-team.webp";
 
 export function VideoPromo() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export function VideoPromo() {
   const benefits = [
     "Moderne Fahrzeugflotte",
     "Erfahrene Fahrlehrer",
-    "100% Förderung möglich",
+    "Beratung zu Fördermöglichkeiten",
     "AZAV zertifiziert",
   ];
 
@@ -102,10 +103,12 @@ export function VideoPromo() {
                 <video
                   ref={videoRef}
                   className="w-full h-full object-cover"
-                  autoPlay
                   muted
                   loop
                   playsInline
+                  preload="none"
+                  poster={fleetTeam}
+                  aria-label="Einblick in das METROPOL Bildungszentrum"
                 >
                   <source src="/videos/metropol-promo.mp4" type="video/mp4" />
                 </video>

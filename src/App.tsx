@@ -3,11 +3,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { RouteSeo } from "@/components/seo/Seo";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { TrackingManager } from "@/components/TrackingManager";
+import { AnalyticsClickTracking } from "@/components/AnalyticsClickTracking";
 
 // Eagerly loaded (critical path)
 import Index from "./pages/Index";
@@ -15,6 +18,9 @@ import Index from "./pages/Index";
 // Lazy loaded pages
 const FahrlehrerPage = lazy(() => import("./pages/FahrlehrerPage"));
 const BildungsgutscheinPage = lazy(() => import("./pages/BildungsgutscheinPage"));
+const BerufskraftfahrerPage = lazy(() => import("./pages/BerufskraftfahrerPage"));
+const RatgeberPage = lazy(() => import("./pages/RatgeberPage"));
+const RatgeberArticlePage = lazy(() => import("./pages/RatgeberArticlePage"));
 const LicenseClassPage = lazy(() => import("./pages/LicenseClassPage"));
 const LocationPage = lazy(() => import("./pages/LocationPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -84,6 +90,12 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <TrackingManager
+              googleAnalyticsId={import.meta.env.VITE_GA_MEASUREMENT_ID}
+              metaPixelId={import.meta.env.VITE_META_PIXEL_ID}
+            />
+            <AnalyticsClickTracking />
+            <RouteSeo />
             <ScrollToHash />
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -95,6 +107,12 @@ const App = () => (
                 <Route path="/datenschutz" element={<DatenschutzPage />} />
                 <Route path="/fahrlehrer-ausbildung" element={<FahrlehrerPage />} />
                 <Route path="/bildungsgutschein" element={<BildungsgutscheinPage />} />
+                <Route path="/berufskraftfahrer" element={<BerufskraftfahrerPage />} />
+                <Route path="/ratgeber" element={<RatgeberPage />} />
+                <Route path="/ratgeber/:slug" element={<RatgeberArticlePage />} />
+                <Route path="/fuehrerschein/fahrlehrer" element={<Navigate to="/fahrlehrer-ausbildung" replace />} />
+                <Route path="/fuehrerschein/bkf-weiterbildung" element={<Navigate to="/fuehrerschein/bkf-weiterbildung-module-1-5-nach-bkrfqg" replace />} />
+                <Route path="/fuehrerschein/bkf-weiterbildung-modul-4-professionell-kundenorientiertu" element={<Navigate to="/fuehrerschein/bkf-weiterbildung-modul-4-professionell-kundenorientiert" replace />} />
                 <Route path="/fuehrerschein/:classType" element={<LicenseClassPage />} />
                 <Route path="/standort/:locationSlug" element={<LocationPage />} />
 

@@ -1,112 +1,102 @@
-import { useEffect } from "react";
-
-const SITE_URL = "https://metropol-bz.de";
+import { Helmet } from "react-helmet-async";
+import { DEFAULT_SOCIAL_IMAGE, SITE_URL } from "@/config/seo";
 
 const organizationData = {
-  "@context": "https://schema.org",
-  "@type": "DrivingSchool",
+  "@type": ["EducationalOrganization", "DrivingSchool"],
   "@id": `${SITE_URL}/#organization`,
   name: "METROPOL Bildungszentrum GmbH",
   alternateName: "Metropol BZ",
-  description: "Ihr Partner für professionelle Berufskraftfahrer-Ausbildung, Fahrlehrer-Ausbildung und BKF-Weiterbildung in Niedersachsen und Bremen.",
-  url: SITE_URL,
-  logo: `${SITE_URL}/favicon.webp`,
-  image: `${SITE_URL}/favicon.webp`,
+  description: "Berufskraftfahrer-Ausbildung, Fahrlehrer-Ausbildung und BKF-Weiterbildung in Niedersachsen und Bremen.",
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.png` },
+  image: DEFAULT_SOCIAL_IMAGE,
   telephone: "+49 511 6425068",
   email: "info@metropol-bz.de",
   foundingDate: "2020",
-  priceRange: "€€",
-  paymentAccepted: ["Cash", "Bank Transfer"],
-  currenciesAccepted: "EUR",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    bestRating: "5",
-    worstRating: "1",
-    ratingCount: "127",
-    reviewCount: "127"
-  },
   areaServed: [
-    { "@type": "State", name: "Niedersachsen", containedInPlace: { "@type": "Country", name: "Deutschland" } },
-    { "@type": "State", name: "Bremen", containedInPlace: { "@type": "Country", name: "Deutschland" } }
+    { "@type": "State", name: "Niedersachsen" },
+    { "@type": "State", name: "Bremen" },
   ],
   sameAs: [
     "https://www.facebook.com/metropolbildungszentrum",
     "https://www.instagram.com/metropolbildungszentrum",
-    "https://www.google.com/maps/place/METROPOL+Bildungszentrum+GmbH"
   ],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Vahrenwalder Str. 213",
     addressLocality: "Hannover",
     postalCode: "30165",
-    addressCountry: "DE"
+    addressCountry: "DE",
   },
-  geo: { "@type": "GeoCoordinates", latitude: "52.4012", longitude: "9.7387" },
-  openingHoursSpecification: [{
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-    opens: "08:00",
-    closes: "16:30"
-  }],
   contactPoint: {
     "@type": "ContactPoint",
     telephone: "+49 511 6425068",
     contactType: "customer service",
-    availableLanguage: ["German", "English", "Turkish"]
+    availableLanguage: ["German"],
   },
-  founder: { "@type": "Person", name: "Vedat Özel", jobTitle: "Geschäftsführer" }
+};
+
+const websiteData = {
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  url: `${SITE_URL}/`,
+  name: "METROPOL Bildungszentrum",
+  inLanguage: "de-DE",
+  publisher: { "@id": `${SITE_URL}/#organization` },
 };
 
 const locationsData = [
   {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/#location-hannover`,
+    "@type": ["LocalBusiness", "EducationalOrganization"],
+    "@id": `${SITE_URL}/standort/hannover#location`,
     name: "METROPOL Bildungszentrum Hannover",
-    description: "Fahrlehrer-Ausbildung, LKW-Führerschein und BKF-Weiterbildung in Hannover",
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
     address: { "@type": "PostalAddress", streetAddress: "Vahrenwalder Str. 213", addressLocality: "Hannover", postalCode: "30165", addressCountry: "DE" },
     telephone: "+49 511 6425068",
-    url: `${SITE_URL}/standort/hannover`
+    email: "info@metropol-bz.de",
+    url: `${SITE_URL}/standort/hannover`,
+    openingHours: ["Mo-Fr 08:00-12:00", "Mo-Fr 12:30-16:30"],
   },
   {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/#location-garbsen`,
+    "@type": ["LocalBusiness", "EducationalOrganization"],
+    "@id": `${SITE_URL}/standort/garbsen#location`,
     name: "METROPOL Bildungszentrum Garbsen",
-    description: "Fahrlehrer-Ausbildung und Berufskraftfahrer-Ausbildung in Garbsen",
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
     address: { "@type": "PostalAddress", streetAddress: "Planetenring 25-27", addressLocality: "Garbsen", postalCode: "30823", addressCountry: "DE" },
-    url: `${SITE_URL}/standort/garbsen`
+    telephone: "+49 5137 8903395",
+    email: "garbsen@fahrschule-metropol.de",
+    url: `${SITE_URL}/standort/garbsen`,
+    openingHours: ["Mo-Fr 08:00-12:00", "Mo-Fr 12:30-16:30"],
   },
   {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/#location-bremen`,
+    "@type": ["LocalBusiness", "EducationalOrganization"],
+    "@id": `${SITE_URL}/standort/bremen#location`,
     name: "METROPOL Bildungszentrum Bremen",
-    description: "Fahrlehrer-Ausbildung, Bus-Führerschein und BKF-Weiterbildung in Bremen",
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
     address: { "@type": "PostalAddress", streetAddress: "Bahnhofsplatz 41", addressLocality: "Bremen", postalCode: "28195", addressCountry: "DE" },
-    url: `${SITE_URL}/standort/bremen`
-  }
+    telephone: "+49 421 48445910",
+    email: "bremen@fahrschule-metropol.de",
+    url: `${SITE_URL}/standort/bremen`,
+    openingHours: ["Mo-Fr 08:00-12:00", "Mo-Fr 12:30-16:30"],
+  },
 ];
 
 const coursesData = [
   {
-    "@context": "https://schema.org", "@type": "Course", "@id": `${SITE_URL}/#course-c-ce`,
+    "@type": "Course",
+    "@id": `${SITE_URL}/fuehrerschein/c-ce#course`,
     name: "LKW-Führerschein Klasse C/CE",
-    description: "Professionelle Ausbildung zum Berufskraftfahrer mit LKW-Führerschein Klasse C und CE.",
+    description: "Ausbildung zum Berufskraftfahrer mit LKW-Führerschein Klasse C und CE.",
     provider: { "@id": `${SITE_URL}/#organization` },
     educationalCredentialAwarded: "Führerschein Klasse C/CE",
     occupationalCategory: "Berufskraftfahrer",
     courseMode: "onsite",
     availableLanguage: ["German"],
     url: `${SITE_URL}/fuehrerschein/c-ce`,
-    hasCourseInstance: { "@type": "CourseInstance", courseMode: "onsite", location: { "@id": `${SITE_URL}/#location-hannover` } }
   },
   {
-    "@context": "https://schema.org", "@type": "Course", "@id": `${SITE_URL}/#course-d-de`,
+    "@type": "Course",
+    "@id": `${SITE_URL}/fuehrerschein/d-de#course`,
     name: "Bus-Führerschein Klasse D/DE",
     description: "Ausbildung zum Busfahrer mit Führerschein Klasse D und DE.",
     provider: { "@id": `${SITE_URL}/#organization` },
@@ -114,40 +104,32 @@ const coursesData = [
     occupationalCategory: "Busfahrer",
     courseMode: "onsite",
     availableLanguage: ["German"],
-    url: `${SITE_URL}/fuehrerschein/d-de`
+    url: `${SITE_URL}/fuehrerschein/d-de`,
   },
   {
-    "@context": "https://schema.org", "@type": "Course", "@id": `${SITE_URL}/#course-fahrlehrer`,
+    "@type": "Course",
+    "@id": `${SITE_URL}/fahrlehrer-ausbildung#course`,
     name: "Fahrlehrer-Ausbildung",
-    description: "Staatlich anerkannte Fahrlehrerausbildung mit theoretischer und praktischer Ausbildung.",
+    description: "Fahrlehrerausbildung mit theoretischer und praktischer Ausbildung.",
     provider: { "@id": `${SITE_URL}/#organization` },
-    educationalCredentialAwarded: "Fahrlehrerschein",
+    educationalCredentialAwarded: "Fahrlehrerlaubnis",
     occupationalCategory: "Fahrlehrer",
     courseMode: "onsite",
     availableLanguage: ["German"],
-    url: `${SITE_URL}/fuehrerschein/fahrlehrer`
+    url: `${SITE_URL}/fahrlehrer-ausbildung`,
   },
   {
-    "@context": "https://schema.org", "@type": "Course", "@id": `${SITE_URL}/#course-bkf`,
-    name: "BKF-Weiterbildung Module 1-5",
-    description: "Gesetzlich vorgeschriebene Berufskraftfahrer-Weiterbildung nach BKrFQG.",
+    "@type": "Course",
+    "@id": `${SITE_URL}/fuehrerschein/bkf-weiterbildung-module-1-5-nach-bkrfqg#course`,
+    name: "BKF-Weiterbildung Module 1–5",
+    description: "Berufskraftfahrer-Weiterbildung nach BKrFQG.",
     provider: { "@id": `${SITE_URL}/#organization` },
-    educationalCredentialAwarded: "BKF-Weiterbildungsbescheinigung",
+    educationalCredentialAwarded: "Nachweis der BKF-Weiterbildung",
     occupationalCategory: "Berufskraftfahrer",
     courseMode: "onsite",
     availableLanguage: ["German"],
-    url: `${SITE_URL}/fuehrerschein/bkf-weiterbildung`,
-    timeRequired: "P5D"
+    url: `${SITE_URL}/fuehrerschein/bkf-weiterbildung-module-1-5-nach-bkrfqg`,
   },
-  {
-    "@context": "https://schema.org", "@type": "Course", "@id": `${SITE_URL}/#course-sprache`,
-    name: "Sprachkurse für Berufskraftfahrer",
-    description: "Deutschkurse speziell für Berufskraftfahrer mit fachspezifischem Vokabular.",
-    provider: { "@id": `${SITE_URL}/#organization` },
-    courseMode: "onsite",
-    availableLanguage: ["German"],
-    url: `${SITE_URL}/fuehrerschein/sprachkurse`
-  }
 ];
 
 export function generateBreadcrumbData(items: { name: string; url: string }[]) {
@@ -158,44 +140,22 @@ export function generateBreadcrumbData(items: { name: string; url: string }[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url
-    }))
+      item: item.url,
+    })),
   };
 }
 
-function injectSchema(id: string, data: object) {
-  const script = document.createElement("script");
-  script.type = "application/ld+json";
-  script.setAttribute("data-structured-data", id);
-  script.textContent = JSON.stringify(data);
-  document.head.appendChild(script);
-}
-
 export function StructuredData() {
-  useEffect(() => {
-    const scripts: HTMLScriptElement[] = [];
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [organizationData, websiteData, ...locationsData, ...coursesData],
+  };
 
-    const inject = (id: string, data: object) => {
-      const script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.setAttribute("data-structured-data", id);
-      script.textContent = JSON.stringify(data);
-      document.head.appendChild(script);
-      scripts.push(script);
-    };
-
-    inject("organization", organizationData);
-    locationsData.forEach((loc, i) => inject(`location-${i}`, loc));
-    coursesData.forEach((course, i) => inject(`course-${i}`, course));
-
-    return () => {
-      scripts.forEach(s => {
-        if (s.parentNode) s.parentNode.removeChild(s);
-      });
-    };
-  }, []);
-
-  return null;
+  return (
+    <Helmet>
+      <script type="application/ld+json">{JSON.stringify(graph)}</script>
+    </Helmet>
+  );
 }
 
 export { organizationData, locationsData, coursesData, SITE_URL };

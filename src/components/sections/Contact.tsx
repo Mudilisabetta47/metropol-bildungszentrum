@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { forwardRef, useState, useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { Send, Phone, Mail, CheckCircle, Shield, Clock, Award, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,12 @@ import agenturLogo from "@/assets/agentur-fuer-arbeit-logo.png";
 import reginaMartin from "@/assets/regina-martin.png";
 import { useSiteSettings, formatPhoneLink } from "@/hooks/useSiteSettings";
 import { useCourses } from "@/hooks/useCourses";
+import { trackEvent } from "@/lib/analytics";
 
 const locations = [
   { value: "hannover", label: "Hannover" },
-  { value: "bremen", label: "Bremen" },
   { value: "garbsen", label: "Garbsen" },
+  { value: "bremen", label: "Bremen" },
   { value: "flexible", label: "Flexibel / Alle Standorte" },
 ];
 
@@ -33,7 +34,7 @@ interface ContactProps {
   additionalInfo?: string;
 }
 
-export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
+export const Contact = forwardRef<HTMLElement, ContactProps>(function Contact({ preselectedCourse, additionalInfo }, ref) {
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -44,20 +45,16 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
   const { data: coursesFromDB = [], isLoading: isLoadingCourses } = useCourses();
 
   // Build courses list from database
-  const courses = [
+  const courses = useMemo(() => [
     ...coursesFromDB.map((course) => ({
       value: course.slug,
       label: course.title,
       slug: course.slug,
     })),
     { value: "sonstiges", label: "Sonstiges / Allgemeine Beratung", slug: null },
-  ];
+  ], [coursesFromDB]);
 
-  // Build slug to course value map from database
-  const slugToCourseValue: Record<string, string> = {};
-  coursesFromDB.forEach((course) => {
-    slugToCourseValue[course.slug] = course.slug;
-  });
+
 
   // Detect course from URL path
   useEffect(() => {
@@ -70,10 +67,10 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
     const pathParts = location.pathname.split("/");
     const courseSlug = pathParts[pathParts.length - 1];
     
-    if (courseSlug && slugToCourseValue[courseSlug]) {
-      setSelectedCourse(slugToCourseValue[courseSlug]);
+    if (courseSlug && coursesFromDB.some((course) => course.slug === courseSlug)) {
+      setSelectedCourse(courseSlug);
     }
-  }, [location.pathname, preselectedCourse, slugToCourseValue]);
+  }, [location.pathname, preselectedCourse, coursesFromDB, courses]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -112,6 +109,26 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
       });
 
       if (error) throw error;
+
+      trackEvent("lead_submit", {
+        course_slug: selectedCourse || undefined,
+        location_slug: selectedLocation || undefined,
+        source_path: location.pathname,
+      });
+      if (selectedCourse) {
+        trackEvent("course_inquiry", {
+          course_slug: selectedCourse,
+          location_slug: selectedLocation || undefined,
+          source_path: location.pathname,
+        });
+      }
+      if (location.pathname.includes("bildungsgutschein") || urlParams.get("anliegen") === "bildungsgutschein") {
+        trackEvent("funding_inquiry", {
+          course_slug: selectedCourse || undefined,
+          location_slug: selectedLocation || undefined,
+          source_path: location.pathname,
+        });
+      }
 
       // 2. Send notification emails via edge function
       try {
@@ -157,7 +174,7 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
 
   if (isSubmitted) {
     return (
-      <section id="kontakt" className="py-24 md:py-32 bg-secondary">
+      <section ref={ref} id="kontakt" className="py-24 md:py-32 bg-secondary">
         <div className="section-container">
           <div className="max-w-2xl mx-auto text-center">
             <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-accent/10 flex items-center justify-center">
@@ -182,7 +199,7 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
   }
 
   return (
-    <section id="kontakt" className="py-24 md:py-32 bg-secondary relative overflow-hidden">
+    <section ref={ref} id="kontakt" className="py-24 md:py-32 bg-secondary relative overflow-hidden">
       <TrafficSignPattern />
       <div className="section-container relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 items-start">
@@ -214,7 +231,7 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
                   <Shield className="h-5 w-5 text-accent" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-sm">100% unverbindlich</p>
+                  <p className="font-semibold text-foreground text-sm">Unverbindlich</p>
                   <p className="text-xs text-muted-foreground">Kostenlose Beratung</p>
                 </div>
               </div>
@@ -227,6 +244,10 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
                   src={reginaMartin} 
                   alt={settings?.contact_person_name || "Ansprechpartnerin"} 
                   className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="flex-1">
                   <p className="font-semibold text-foreground mb-0.5">Ihre Ansprechpartnerin</p>
@@ -261,13 +282,17 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
                   <span className="text-sm font-medium text-foreground">AZAV zertifiziert</span>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-lg border border-border">
-                  <img src={agenturLogo} alt="Agentur für Arbeit" className="h-6 w-6 object-contain" />
+                  <img src={agenturLogo} alt="Agentur für Arbeit" className="h-6 w-6 object-contain" width={24} height={24} loading="lazy" decoding="async" />
                   <span className="text-sm font-medium text-foreground">Agentur für Arbeit</span>
                 </div>
                 <img 
                   src={tqcertLogo} 
                   alt="TQCert Zertifizierung" 
                   className="h-10 object-contain"
+                  width={160}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -447,4 +472,4 @@ export function Contact({ preselectedCourse, additionalInfo }: ContactProps) {
       </div>
     </section>
   );
-}
+});

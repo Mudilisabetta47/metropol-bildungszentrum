@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   CreditCard, Phone, FileCheck, GraduationCap, CheckCircle2,
@@ -12,7 +11,8 @@ import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
-import { generateBreadcrumbData, SITE_URL } from "@/components/seo/StructuredData";
+import { Seo } from "@/components/seo/Seo";
+import { SITE_URL } from "@/config/seo";
 import { bildungsgutscheinFaqs } from "@/data/bildungsgutschein";
 import trucksImg from "@/assets/trucks-metropol.jpg";
 import busImg from "@/assets/bus-metropol.jpg";
@@ -22,99 +22,39 @@ import teamImg from "@/assets/fleet-team.webp";
 const PAGE_URL = `${SITE_URL}/bildungsgutschein`;
 
 function BildungsgutscheinMeta() {
-  useEffect(() => {
-    document.title =
-      "Bildungsgutschein einlösen | Weiterbildung 100 % gefördert | METROPOL";
-    const metaTags: Record<string, string> = {
-      description:
-        "Bildungsgutschein einlösen in Hannover, Garbsen & Bremen ✓ AZAV-zertifiziert ✓ LKW-, Bus- & Berufskraftfahrer-Weiterbildung 100 % gefördert ✓ Bildungsgutschein beantragen – wir helfen.",
-      keywords:
-        "Bildungsgutschein, Bildungsgutschein Weiterbildung, Bildungsgutschein beantragen, Bildungsgutschein einlösen, Bildungsgutschein Agentur für Arbeit, Bildungsgutschein Jobcenter, Bildungsgutschein LKW Führerschein, Bildungsgutschein Hannover, Bildungsgutschein Bremen, Bildungsgutschein Garbsen, AZAV Bildungsträger, geförderte Weiterbildung",
-      "og:title": "Bildungsgutschein einlösen | METROPOL Bildungszentrum",
-      "og:description":
-        "Mit dem Bildungsgutschein der Agentur für Arbeit oder vom Jobcenter zu 100 % geförderter Weiterbildung in Hannover, Garbsen und Bremen.",
-      "og:type": "website",
-      "og:url": PAGE_URL,
-      "og:image": `${SITE_URL}${trucksImg}`,
-      "twitter:card": "summary_large_image",
-    };
-
-    const created: HTMLElement[] = [];
-    Object.entries(metaTags).forEach(([name, content]) => {
-      const attr = name.startsWith("og:") ? "property" : "name";
-      let tag = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.setAttribute(attr, name);
-        document.head.appendChild(tag);
-        created.push(tag);
-      }
-      tag.content = content;
-    });
-
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    const prevCanonical = canonical?.href;
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-      created.push(canonical);
-    }
-    canonical.href = PAGE_URL;
-
-    const scripts = [
-      generateBreadcrumbData([
-        { name: "Startseite", url: SITE_URL },
-        { name: "Bildungsgutschein", url: PAGE_URL },
-      ]),
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: bildungsgutscheinFaqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "Course",
-        name: "Geförderte Weiterbildung mit Bildungsgutschein",
-        description:
-          "AZAV-zertifizierte Weiterbildungen mit Bildungsgutschein der Agentur für Arbeit oder des Jobcenters: LKW-Führerschein Klasse C/CE, Busführerschein Klasse D/DE, beschleunigte Grundqualifikation, BKF-Module 1–5 und Fahrlehrer-Ausbildung.",
-        provider: {
-          "@type": "Organization",
-          name: "METROPOL Bildungszentrum GmbH",
-          url: SITE_URL,
+  return (
+    <Seo
+      title="Bildungsgutschein für LKW-, Bus- & BKF-Weiterbildung | METROPOL"
+      description="Bildungsgutschein für berufliche Weiterbildung einlösen: Voraussetzungen, Antrag und zugelassene Kurse in Hannover, Garbsen und Bremen. Jetzt Förderberatung anfragen."
+      path="/bildungsgutschein"
+      breadcrumbs={[
+        { name: "Startseite", path: "/" },
+        { name: "Bildungsgutschein", path: "/bildungsgutschein" },
+      ]}
+      schemas={[
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: bildungsgutscheinFaqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
         },
-        courseMode: "onsite",
-        image: [`${SITE_URL}${trucksImg}`, `${SITE_URL}${busImg}`],
-        availableLanguage: ["German"],
-        url: PAGE_URL,
-        offers: {
-          "@type": "Offer",
-          category: "Bildungsgutschein / AZAV-Förderung",
-          price: "0",
-          priceCurrency: "EUR",
-          url: PAGE_URL,
+        {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Weiterbildungen mit möglicher Förderung durch einen Bildungsgutschein",
+          itemListElement: foerderKurse.map((course, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: course.name,
+            url: `${SITE_URL}${course.href}`,
+          })),
         },
-      },
-    ].map((data, i) => {
-      const el = document.createElement("script");
-      el.type = "application/ld+json";
-      el.setAttribute("data-structured-data", `bildungsgutschein-${i}`);
-      el.textContent = JSON.stringify(data);
-      document.head.appendChild(el);
-      return el;
-    });
-
-    return () => {
-      created.forEach((t) => t.parentNode?.removeChild(t));
-      scripts.forEach((s) => s.parentNode?.removeChild(s));
-      if (canonical && prevCanonical) canonical.href = prevCanonical;
-    };
-  }, []);
-  return null;
+      ]}
+    />
+  );
 }
 
 const steps = [
@@ -136,7 +76,7 @@ const steps = [
   {
     icon: CheckCircle2,
     title: "Abschluss & neuer Job",
-    text: "Prüfung bestanden, Zertifikat erhalten – und mit unserem Arbeitgeber-Netzwerk direkt in den neuen Beruf starten.",
+    text: "Nach den erforderlichen Ausbildungs- und Prüfungsschritten erhalten Sie den zum Kurs gehörenden Abschluss beziehungsweise Nachweis.",
   },
 ];
 
@@ -181,17 +121,17 @@ export default function BildungsgutscheinPage() {
             <div>
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4">
                 <CreditCard className="h-4 w-4" />
-                AZAV-zertifiziert – 100 % Förderung möglich
+                AZAV-zertifiziert – Beratung zur Förderung
               </span>
               <h1 id="bg-title" className="text-4xl md:text-5xl font-bold mb-6">
                 Bildungsgutschein einlösen – geförderte Weiterbildung in Hannover,
                 Garbsen &amp; Bremen
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                Mit dem <strong>Bildungsgutschein der Agentur für Arbeit</strong> oder
-                vom <strong>Jobcenter</strong> finanzieren Sie Ihre Weiterbildung beim
-                METROPOL Bildungszentrum zu 100 %. Wir sind ein nach AZAV zugelassener
-                Bildungsträger und begleiten Sie vom Antrag bis zum Abschluss.
+                Mit einem <strong>Bildungsgutschein der Agentur für Arbeit</strong> kann Ihre
+                berufliche Weiterbildung beim METROPOL Bildungszentrum gefördert werden.
+                Ob die Voraussetzungen vorliegen, entscheidet die Agentur für Arbeit im
+                persönlichen Beratungsgespräch. Wir begleiten Sie bei den Kursunterlagen.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button asChild size="lg">
@@ -212,6 +152,8 @@ export default function BildungsgutscheinPage() {
                 width={1200}
                 height={800}
                 loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-[320px] lg:h-[420px] object-cover"
               />
               <figcaption className="absolute bottom-0 inset-x-0 bg-background/85 backdrop-blur px-4 py-3 text-sm">
@@ -230,17 +172,16 @@ export default function BildungsgutscheinPage() {
               Was ist ein Bildungsgutschein?
             </h2>
             <p className="text-muted-foreground mb-4">
-              Der Bildungsgutschein ist eine schriftliche Förderzusage der Agentur für
-              Arbeit oder des Jobcenters. Er sichert Ihnen zu, dass die Kosten einer
-              zugelassenen <strong>Bildungsgutschein-Weiterbildung</strong> vollständig
-              übernommen werden – inklusive Lehrgangs-, Prüfungs- und häufig auch
-              Fahrtkosten.
+              Der Bildungsgutschein ist eine individuelle Förderzusage der Agentur für
+              Arbeit. Er legt das Bildungsziel, die Geltungsdauer und den regionalen Bezug
+              fest. Voraussetzung ist unter anderem, dass Bildungsträger und Weiterbildung
+              von einer fachkundigen Stelle zugelassen sind.
             </p>
             <p className="text-muted-foreground">
-              Sie sind dabei an keinen bestimmten Anbieter gebunden: Sie wählen den
-              AZAV-zertifizierten Bildungsträger frei aus. Beim METROPOL
-              Bildungszentrum lösen Sie Ihren Bildungsgutschein für Führerschein-,
-              Berufskraftfahrer- und Fahrlehrer-Qualifizierungen ein.
+              Nach der Bewilligung können Sie eine passende zugelassene Weiterbildung
+              wählen. Beim METROPOL Bildungszentrum finden Sie Angebote für Führerschein-,
+              Berufskraftfahrer- und Fahrlehrer-Qualifizierungen. Maßgeblich sind die
+              Angaben auf Ihrem individuellen Bildungsgutschein.
             </p>
           </div>
         </section>
@@ -279,11 +220,12 @@ export default function BildungsgutscheinPage() {
         <section className="py-16" aria-labelledby="bg-kurse">
           <div className="container mx-auto px-4">
             <h2 id="bg-kurse" className="text-3xl font-bold mb-4 text-center">
-              Diese Weiterbildungen sind mit Bildungsgutschein förderfähig
+              Diese Weiterbildungen können Sie mit Bildungsgutschein anfragen
             </h2>
             <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">
-              Alle Maßnahmen sind AZAV-zertifiziert und damit über Bildungsgutschein
-              der Agentur für Arbeit oder des Jobcenters förderfähig.
+              Für diese Angebote können Sie eine Förderung anfragen. Entscheidend sind
+              die Zulassung der konkreten Maßnahme und Ihre individuelle Bewilligung
+              durch die Agentur für Arbeit.
             </p>
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
               {foerderKurse.map((k) => (

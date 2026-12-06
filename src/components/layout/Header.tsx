@@ -14,8 +14,8 @@ const licenseClasses = [
   { name: "Führerschein C1/C1E", href: "/fuehrerschein/c1-c1e", description: "LKW bis 7,5t" },
   { name: "Führerschein D/DE", href: "/fuehrerschein/d-de", description: "Bus-Führerschein" },
   { name: "Fahrlehrer-Ausbildung", href: "/fahrlehrer-ausbildung", description: "Werden Sie Fahrlehrer" },
-  { name: "BKF-Weiterbildung", href: "/fuehrerschein/bkf-weiterbildung", description: "Module 1-5" },
-  { name: "Bildungsgutschein", href: "/bildungsgutschein", description: "100 % gefördert weiterbilden" },
+  { name: "BKF-Weiterbildung", href: "/fuehrerschein/bkf-weiterbildung-module-1-5-nach-bkrfqg", description: "Module 1-5" },
+  { name: "Bildungsgutschein", href: "/bildungsgutschein", description: "Fördermöglichkeiten prüfen" },
   { name: "Auslieferungsfahrer", href: "/fuehrerschein/auslieferungsfahrer", description: "Klasse B" },
   { name: "Citylogistiker", href: "/fuehrerschein/citylogistiker", description: "Klasse B/BE" },
 ];
@@ -23,9 +23,10 @@ const licenseClasses = [
 const navigation = [
   { name: "Startseite", href: "/", num: "01" },
   { name: "Führerschein", href: "#", num: "02", hasDropdown: true },
-  { name: "Ausbildungsklassen", href: "/ueber-uns", num: "03" },
+  { name: "Berufskraftfahrer", href: "/berufskraftfahrer", num: "03" },
   { name: "Bildungsgutschein", href: "/bildungsgutschein", num: "04" },
-  { name: "Kontakt", href: "/kontakt", num: "05" },
+  { name: "Ratgeber", href: "/ratgeber", num: "05" },
+  { name: "Kontakt", href: "/kontakt", num: "06" },
 ];
 
 export function Header() {

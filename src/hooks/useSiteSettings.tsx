@@ -34,10 +34,10 @@ const defaultSettings: SiteSettingsMap = {
   contact_person_phone: "0511 – 642 50 68",
   contact_person_email: "r.martin@metropol-bz.de",
   company_name: "Metropol Bildungszentrum GmbH",
-  company_address: "Podbielskistraße 333",
-  company_zip_city: "30659 Hannover",
-  company_ceo: "Naeim Ghorbani",
-  company_register: "Amtsgericht Hannover, HRB 224 668",
+  company_address: "Vahrenwalder Str. 213",
+  company_zip_city: "30165 Hannover",
+  company_ceo: "Vedat Özel",
+  company_register: "Amtsgericht Hannover, HRB 216735",
   company_vat_id: "DE358715877",
 };
 

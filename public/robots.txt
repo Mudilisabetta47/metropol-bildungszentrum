@@ -9,13 +9,21 @@ Disallow: /invite
 
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
 Disallow: /admin/
+Disallow: /portal
 Disallow: /portal/
+Disallow: /auth
+Disallow: /invite
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
 Disallow: /admin/
+Disallow: /portal
 Disallow: /portal/
+Disallow: /auth
+Disallow: /invite
 
 User-agent: Twitterbot
 Allow: /

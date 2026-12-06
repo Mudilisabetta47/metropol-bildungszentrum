@@ -18,16 +18,31 @@ export function TrackingManager({ googleAnalyticsId, metaPixelId }: TrackingMana
   const { settings, consentGiven } = useCookieConsent();
 
   useEffect(() => {
-    if (!consentGiven) return;
+    if (!consentGiven) {
+      window.gtag?.("consent", "update", { analytics_storage: "denied", ad_storage: "denied" });
+      window.fbq?.("consent", "revoke");
+      return;
+    }
 
     // Google Analytics
     if (settings.analytics && googleAnalyticsId) {
       loadGoogleAnalytics(googleAnalyticsId);
+      window.gtag?.("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: settings.marketing ? "granted" : "denied",
+      });
+    } else {
+      window.gtag?.("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: settings.marketing ? "granted" : "denied",
+      });
     }
 
-    // Meta Pixel
     if (settings.marketing && metaPixelId) {
       loadMetaPixel(metaPixelId);
+      window.fbq?.("consent", "grant");
+    } else {
+      window.fbq?.("consent", "revoke");
     }
   }, [settings, consentGiven, googleAnalyticsId, metaPixelId]);
 
