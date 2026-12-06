@@ -112,7 +112,7 @@ export default function AboutPage() {
               { value: "1–5", label: "BKF-Module" },
             ].map((stat) => (
               <div key={stat.label}>
-                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                <AnimatedCounter value={stat.value} />
                 <p className="text-primary-foreground/80">{stat.label}</p>
               </div>
             ))}

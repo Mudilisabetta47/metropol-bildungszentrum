@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { Phone, Mail, Clock, Facebook, Instagram } from "lucide-react";
 import logoMetropol from "@/assets/logo-metropol.png";
@@ -21,11 +22,11 @@ const legal = [
   { name: "Datenschutz", href: "/datenschutz" },
 ];
 
-export function Footer() {
+export const Footer = forwardRef<HTMLElement>(function Footer(_props, ref) {
   const { data: locations = [] } = useLocations();
   const { data: settings } = useSiteSettings();
   return (
-    <footer className="bg-primary text-primary-foreground">
+    <footer ref={ref} className="bg-primary text-primary-foreground">
       {/* Main footer content */}
       <div className="section-container py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
