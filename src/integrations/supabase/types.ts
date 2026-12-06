@@ -1382,36 +1382,48 @@ export type Database = {
       }
       seo_crawl_results: {
         Row: {
+          canonical_url: string | null
           checked_at: string
           content_length: number | null
           error_message: string | null
           id: string
+          meta_robots: string | null
+          meta_title: string | null
           redirected_to: string | null
           response_time_ms: number | null
           run_id: string
+          seo_issues: string[]
           status_code: number | null
           url: string
         }
         ComputedFields: never
         Insert: {
+          canonical_url?: string | null
           checked_at?: string
           content_length?: number | null
           error_message?: string | null
           id?: string
+          meta_robots?: string | null
+          meta_title?: string | null
           redirected_to?: string | null
           response_time_ms?: number | null
           run_id: string
+          seo_issues?: string[]
           status_code?: number | null
           url: string
         }
         Update: {
+          canonical_url?: string | null
           checked_at?: string
           content_length?: number | null
           error_message?: string | null
           id?: string
+          meta_robots?: string | null
+          meta_title?: string | null
           redirected_to?: string | null
           response_time_ms?: number | null
           run_id?: string
+          seo_issues?: string[]
           status_code?: number | null
           url?: string
         }
@@ -1462,6 +1474,52 @@ export type Database = {
           source?: string
           started_at?: string
           total_urls?: number
+        }
+        Relationships: []
+      }
+      seo_search_snapshots: {
+        Row: {
+          average_position: number
+          clicks: number
+          created_at: string
+          ctr: number
+          id: string
+          impressions: number
+          period_end: string
+          period_start: string
+          site_url: string
+          target_url: string
+          top_pages: NonNullable<Json>
+          top_queries: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          average_position: number
+          clicks: number
+          created_at?: string
+          ctr: number
+          id?: string
+          impressions: number
+          period_end: string
+          period_start: string
+          site_url: string
+          target_url: string
+          top_pages?: NonNullable<Json>
+          top_queries?: NonNullable<Json>
+        }
+        Update: {
+          average_position?: number
+          clicks?: number
+          created_at?: string
+          ctr?: number
+          id?: string
+          impressions?: number
+          period_end?: string
+          period_start?: string
+          site_url?: string
+          target_url?: string
+          top_pages?: NonNullable<Json>
+          top_queries?: NonNullable<Json>
         }
         Relationships: []
       }

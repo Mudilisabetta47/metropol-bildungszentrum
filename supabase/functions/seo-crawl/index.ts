@@ -1,156 +1,174 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { requireStaff } from "../_shared/staff-auth.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+const corsJsonHeaders = { ...corsHeaders, "Content-Type": "application/json" };
+const BASE_URL = "https://metropol-bz.de";
+const CONCURRENCY = 3;
 
-const SITE = "https://metropol-bz.de";
-const SITEMAP_URL = `${SITE}/sitemap.xml`;
+function extractFirst(html: string, pattern: RegExp) {
+  return html.match(pattern)?.[1]?.trim() ?? "";
+}
 
-async function sha256(str: string): Promise<string> {
-  const buf = new TextEncoder().encode(str);
-  const hash = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+function normalizeUrl(value: string) {
+  try {
+    const url = new URL(value);
+    url.hash = "";
+    url.search = "";
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+    return url.href;
+  } catch {
+    return value;
+  }
 }
 
 async function checkUrl(url: string) {
-  const start = performance.now();
+  const started = performance.now();
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 15000);
     const res = await fetch(url, {
-      method: "GET",
       redirect: "manual",
-      headers: { "User-Agent": "MetropolSEOBot/1.0 (+https://metropol-bz.de)" },
-      signal: ctrl.signal,
+      signal: AbortSignal.timeout(15000),
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
     });
-    clearTimeout(t);
-    const elapsed = Math.round(performance.now() - start);
-    const location = res.headers.get("location");
-    let length: number | null = null;
-    const cl = res.headers.get("content-length");
-    if (cl) length = parseInt(cl, 10);
-    else if (res.status >= 200 && res.status < 300) {
-      try {
-        const txt = await res.text();
-        length = txt.length;
-      } catch (_) {}
+    const responseTime = Math.round(performance.now() - started);
+    const location = res.headers.get("location") ?? "";
+    const redirectTarget = [301, 302, 307, 308].includes(res.status)
+      ? (location.startsWith("/") ? `${BASE_URL}${location}` : location)
+      : "";
+    const contentType = res.headers.get("content-type") ?? "";
+    const html = res.ok && contentType.includes("text/html") ? await res.text() : "";
+    if (res.body && !html) await res.body.cancel();
+
+    const canonical = extractFirst(html, /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)
+      || extractFirst(html, /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i);
+    const title = extractFirst(html, /<title[^>]*>([\s\S]*?)<\/title>/i).replace(/\s+/g, " ");
+    const robots = extractFirst(html, /<meta[^>]+name=["']robots["'][^>]+content=["']([^"']+)["']/i)
+      || extractFirst(html, /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']robots["']/i);
+    const description = extractFirst(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)
+      || extractFirst(html, /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i);
+    const issues: string[] = [];
+    if (html) {
+      if (!title) issues.push("Seitentitel fehlt im HTML");
+      if (!description) issues.push("Meta-Description fehlt im HTML");
+      if (!canonical) issues.push("Canonical fehlt im HTML");
+      if (canonical && normalizeUrl(canonical) !== normalizeUrl(url)) issues.push(`Canonical verweist auf ${canonical}`);
+      if (/\bnoindex\b/i.test(robots)) issues.push("Seite enthält noindex");
+      if (!/<h1\b/i.test(html)) issues.push("H1 fehlt im gelieferten HTML");
     }
+
     return {
+      url,
       status_code: res.status,
-      response_time_ms: elapsed,
-      content_length: length,
-      redirected_to: location,
-      error_message: null as string | null,
+      response_time_ms: responseTime,
+      error_message: res.status >= 400 ? `HTTP ${res.status}` : null,
+      content_length: html ? new TextEncoder().encode(html).length : 0,
+      redirected_to: redirectTarget || null,
+      is_error: res.status >= 400 || res.status === 0,
+      canonical_url: canonical || null,
+      meta_title: title || null,
+      meta_robots: robots || null,
+      seo_issues: issues,
+      checked_at: new Date().toISOString(),
     };
-  } catch (e) {
+  } catch {
     return {
+      url,
       status_code: null,
-      response_time_ms: Math.round(performance.now() - start),
-      content_length: null,
+      response_time_ms: Math.round(performance.now() - started),
+      error_message: "URL nicht erreichbar oder Zeitüberschreitung",
+      content_length: 0,
       redirected_to: null,
-      error_message: String((e as Error).message ?? e),
+      is_error: true,
+      canonical_url: null,
+      meta_title: null,
+      meta_robots: null,
+      seo_issues: ["URL nicht erreichbar oder Zeitüberschreitung"],
+      checked_at: new Date().toISOString(),
     };
   }
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>) {
+  const results = new Array<R>(items.length);
+  let index = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await worker(items[current]);
+    }
+  }));
+  return results;
+}
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsJsonHeaders });
 
   try {
-    // Fetch sitemap
-    const sitemapRes = await fetch(SITEMAP_URL, {
-      headers: { "User-Agent": "MetropolSEOBot/1.0" },
-    });
-    if (!sitemapRes.ok) {
-      return new Response(
-        JSON.stringify({ error: `Sitemap fetch failed: ${sitemapRes.status}` }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    const crawlStarted = performance.now();
+    const auth = await requireStaff(req);
+    if (auth.response) return auth.response;
+
+    const sitemapRes = await fetch(`${BASE_URL}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
+    if (!sitemapRes.ok) throw new Error(`Sitemap fetch failed: ${sitemapRes.status}`);
     const xml = await sitemapRes.text();
-    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-    const hash = await sha256(urls.slice().sort().join("\n"));
+    const urls = [...new Set([...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1].trim()))]
+      .filter((url) => { try { return new URL(url).origin === BASE_URL; } catch { return false; } });
+    if (urls.length === 0) throw new Error("No same-origin URLs found in sitemap");
+    if (urls.length > 500) throw new Error("Crawl limit of 500 URLs exceeded");
+    const sortedUrls = [...urls].sort();
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sortedUrls.join("\n")));
+    const sitemapHash = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
-    // Snapshot diff
-    const { data: lastSnap } = await supabase
-      .from("seo_sitemap_snapshots")
-      .select("content_hash, urls")
-      .order("captured_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const results = await mapWithConcurrency(urls, CONCURRENCY, checkUrl);
+    const errorCount = results.filter((r) => r.is_error).length;
+    const redirectCount = results.filter((r) => r.status_code !== null && r.status_code >= 300 && r.status_code < 400).length;
+    const okCount = results.filter((r) => r.status_code === 200).length;
+    const seoIssueCount = results.reduce((sum, row) => sum + row.seo_issues.length, 0);
 
-    if (!lastSnap || lastSnap.content_hash !== hash) {
-      const prev: string[] = (lastSnap?.urls as string[]) ?? [];
-      const prevSet = new Set(prev);
-      const curSet = new Set(urls);
-      const added = urls.filter((u) => !prevSet.has(u));
-      const removed = prev.filter((u) => !curSet.has(u));
-      await supabase.from("seo_sitemap_snapshots").insert({
-        url_count: urls.length,
-        content_hash: hash,
-        urls,
-        added_urls: added,
-        removed_urls: removed,
-      });
-    }
+    const { data: prevSnapshot } = await auth.service.from("seo_sitemap_snapshots")
+      .select("content_hash,urls").order("captured_at", { ascending: false }).limit(1).maybeSingle();
+    const previousUrls = new Set(Array.isArray(prevSnapshot?.urls) ? prevSnapshot.urls as string[] : []);
+    const currentUrls = new Set(urls);
+    const addedUrls = prevSnapshot ? urls.filter((url) => !previousUrls.has(url)) : urls;
+    const removedUrls = prevSnapshot ? [...previousUrls].filter((url) => !currentUrls.has(url)) : [];
 
-    // Create run
-    const { data: run, error: runErr } = await supabase
-      .from("seo_crawl_runs")
-      .insert({ source: "edge-function", total_urls: urls.length })
-      .select()
-      .single();
-    if (runErr) throw runErr;
+    const { data: run, error: runError } = await auth.service.from("seo_crawl_runs").insert({
+      finished_at: new Date().toISOString(),
+      duration_ms: Math.round(performance.now() - crawlStarted),
+      total_urls: urls.length,
+      ok_count: okCount,
+      error_count: errorCount,
+      redirect_count: redirectCount,
+      source: "manual",
+      notes: `${seoIssueCount} HTML-/SEO-Hinweise`,
+    }).select().single();
+    if (runError) throw runError;
 
-    const startAll = performance.now();
-    const results = await Promise.all(urls.map(async (url) => {
-      const r = await checkUrl(url);
-      return { run_id: run.id, url, ...r };
-    }));
+    const { error: resultsError } = await auth.service.from("seo_crawl_results")
+      .insert(results.map(({ is_error: _isError, ...r }) => ({ ...r, run_id: run.id })));
+    if (resultsError) throw resultsError;
 
-    const ok = results.filter((r) => r.status_code && r.status_code >= 200 && r.status_code < 300).length;
-    const redir = results.filter((r) => r.status_code && r.status_code >= 300 && r.status_code < 400).length;
-    const err = results.length - ok - redir;
-
-    // Insert results in chunks
-    const chunkSize = 100;
-    for (let i = 0; i < results.length; i += chunkSize) {
-      const chunk = results.slice(i, i + chunkSize);
-      const { error } = await supabase.from("seo_crawl_results").insert(chunk);
-      if (error) console.error("insert chunk error", error);
-    }
-
-    await supabase
-      .from("seo_crawl_runs")
-      .update({
-        finished_at: new Date().toISOString(),
-        duration_ms: Math.round(performance.now() - startAll),
-        ok_count: ok,
-        error_count: err,
-        redirect_count: redir,
-      })
-      .eq("id", run.id);
-
-    return new Response(
-      JSON.stringify({ run_id: run.id, total: urls.length, ok, redirects: redir, errors: err }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String((e as Error).message ?? e) }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    await auth.service.from("seo_sitemap_snapshots").insert({
+      url_count: urls.length,
+      content_hash: sitemapHash,
+      urls: sortedUrls,
+      added_urls: addedUrls,
+      removed_urls: removedUrls,
     });
+
+    return new Response(JSON.stringify({
+      run_id: run.id,
+      total: urls.length,
+      ok: okCount,
+      errors: errorCount,
+      redirects: redirectCount,
+      seo_issues: seoIssueCount,
+      urls_added: addedUrls.length,
+      urls_removed: removedUrls.length,
+      sitemap_hash: sitemapHash,
+    }), { headers: corsJsonHeaders });
+  } catch (error) {
+    console.error("seo-crawl", error);
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }), { status: 500, headers: corsJsonHeaders });
   }
 });

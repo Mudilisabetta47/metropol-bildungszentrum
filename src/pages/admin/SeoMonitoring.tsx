@@ -34,6 +34,22 @@ interface CrawlResult {
   redirected_to: string | null;
   checked_at: string;
   content_length: number | null;
+  canonical_url: string | null;
+  meta_title: string | null;
+  seo_issues: string[];
+}
+
+interface SearchSnapshot {
+  id: string;
+  created_at: string;
+  period_start: string;
+  period_end: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  average_position: number;
+  top_queries: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }>;
+  top_pages: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }>;
 }
 
 interface SitemapSnapshot {
@@ -97,6 +113,34 @@ export default function SeoMonitoring() {
       if (error) throw error;
       return data as SitemapSnapshot[];
     },
+  });
+
+  const searchQ = useQuery({
+    queryKey: ["seo-search-snapshot"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("seo_search_snapshots")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as SearchSnapshot | null;
+    },
+  });
+
+  const refreshSearch = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("seo-search-console", { body: {} });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data as SearchSnapshot;
+    },
+    onSuccess: () => {
+      toast.success("Google-Daten für die letzten 28 Tage wurden gespeichert.");
+      qc.invalidateQueries({ queryKey: ["seo-search-snapshot"] });
+    },
+    onError: (error: Error) => toast.error(`Google-Aktualisierung fehlgeschlagen: ${error.message}`),
   });
 
   const runCrawl = useMutation({
@@ -181,12 +225,49 @@ export default function SeoMonitoring() {
 
       <Tabs defaultValue="overview">
         <TabsList>
+          <TabsTrigger value="google">Google-Suchdaten</TabsTrigger>
           <TabsTrigger value="overview">Übersicht</TabsTrigger>
           <TabsTrigger value="errors">Fehler ({errorResults.length})</TabsTrigger>
           <TabsTrigger value="results">Alle URLs</TabsTrigger>
           <TabsTrigger value="sitemap">Sitemap-Änderungen</TabsTrigger>
           <TabsTrigger value="runs">Crawl-Historie</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="google" className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              Gespeicherte Search-Console-Daten für {searchQ.data?.period_start ?? "—"} bis {searchQ.data?.period_end ?? "—"}.
+            </p>
+            <Button variant="outline" onClick={() => refreshSearch.mutate()} disabled={refreshSearch.isPending}>
+              {refreshSearch.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+              28 Tage aktualisieren
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Klicks</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{searchQ.data?.clicks ?? "—"}</CardContent></Card>
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Impressionen</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{searchQ.data?.impressions?.toLocaleString("de-DE") ?? "—"}</CardContent></Card>
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">CTR</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{searchQ.data ? `${(searchQ.data.ctr * 100).toFixed(2)} %` : "—"}</CardContent></Card>
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Ø Position</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{searchQ.data?.average_position?.toFixed(1) ?? "—"}</CardContent></Card>
+          </div>
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader><CardTitle>Top-Suchanfragen</CardTitle></CardHeader>
+              <CardContent>
+                <Table><TableHeader><TableRow><TableHead>Suchbegriff</TableHead><TableHead>Klicks</TableHead><TableHead>Impr.</TableHead><TableHead>Pos.</TableHead></TableRow></TableHeader><TableBody>
+                  {(searchQ.data?.top_queries ?? []).map((row) => <TableRow key={row.keys[0]}><TableCell>{row.keys[0]}</TableCell><TableCell>{row.clicks}</TableCell><TableCell>{row.impressions}</TableCell><TableCell>{row.position.toFixed(1)}</TableCell></TableRow>)}
+                </TableBody></Table>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Top-Seiten</CardTitle></CardHeader>
+              <CardContent>
+                <Table><TableHeader><TableRow><TableHead>Seite</TableHead><TableHead>Klicks</TableHead><TableHead>Impr.</TableHead><TableHead>Pos.</TableHead></TableRow></TableHeader><TableBody>
+                  {(searchQ.data?.top_pages ?? []).map((row) => <TableRow key={row.keys[0]}><TableCell className="text-xs break-all">{row.keys[0]}</TableCell><TableCell>{row.clicks}</TableCell><TableCell>{row.impressions}</TableCell><TableCell>{row.position.toFixed(1)}</TableCell></TableRow>)}
+                </TableBody></Table>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
 
         <TabsContent value="overview" className="space-y-4">
           <Card>
@@ -253,7 +334,7 @@ export default function SeoMonitoring() {
             <CardContent>
               {resultsQ.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (
                 <Table>
-                  <TableHeader><TableRow><TableHead>Status</TableHead><TableHead>URL</TableHead><TableHead>Antwortzeit</TableHead><TableHead>Größe</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Status</TableHead><TableHead>URL</TableHead><TableHead>Antwortzeit</TableHead><TableHead>Größe</TableHead><TableHead>HTML-/SEO-Hinweise</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {(resultsQ.data ?? []).map((r) => (
                       <TableRow key={r.id}>
@@ -261,6 +342,7 @@ export default function SeoMonitoring() {
                         <TableCell className="font-mono text-xs break-all">{r.url}{r.redirected_to && (<><ArrowRight className="inline h-3 w-3 mx-1" />{r.redirected_to}</>)}</TableCell>
                         <TableCell className="text-xs">{r.response_time_ms} ms</TableCell>
                         <TableCell className="text-xs">{r.content_length ? `${(r.content_length/1024).toFixed(1)} KB` : "—"}</TableCell>
+                        <TableCell className="text-xs max-w-md">{r.seo_issues?.length ? r.seo_issues.join(" · ") : "Keine"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

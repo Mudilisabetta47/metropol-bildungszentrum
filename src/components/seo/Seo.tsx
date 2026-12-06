@@ -117,6 +117,12 @@ export function RouteSeo() {
   const isPrivate = ["/admin", "/portal", "/auth", "/invite"].some(
     (prefix) => normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`),
   );
+  const hasPageMetadata = [
+    "/", "/berufskraftfahrer", "/bildungsgutschein", "/fahrlehrer-ausbildung",
+    "/ratgeber", "/ratgeber/:slug", "/fuehrerschein/:classType", "/standort/:locationSlug",
+  ].some((pattern) => matchPath({ path: pattern, end: true }, normalizedPath));
+  if (hasPageMetadata) return null;
+
   const entry = staticSeo[normalizedPath];
   const title = entry?.title ?? (isPrivate ? "Geschützter Bereich | METROPOL" : isPublic ? "METROPOL Bildungszentrum" : "Seite nicht gefunden | METROPOL");
   const description = entry?.description ?? (isPrivate
